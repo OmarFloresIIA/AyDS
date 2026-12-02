@@ -7,7 +7,7 @@ from datetime import datetime
 from enum import Enum
 import re
 import sqlite3
-from typing import List, Optional, Protocol, Tuple
+from typing import Optional, Protocol
 
 
 class TipoEvento(str, Enum):
@@ -26,13 +26,13 @@ class TipoAlerta(str, Enum):
     NINGUNA = "NINGUNA"
     BAJA_CONFIANZA_OCR = "BAJA_CONFIANZA_OCR"
     SALIDA_SIN_ENTRADA = "SALIDA_SIN_ENTRADA"
-    DISCREPANCIA_MATRICULA = "DISCREPANCIA_MATRICULA"
+    DISCREPANCIA_PLACA = "DISCREPANCIA_PLACA"
     ENTRADA_DUPLICADA = "ENTRADA_DUPLICADA"
 
 
 @dataclass
 class ResultadoOCR:
-    matricula: str
+    placa: str
     confianza: float
     ruta_imagen: str
     tiempo_ms: float
@@ -41,7 +41,7 @@ class ResultadoOCR:
 @dataclass
 class RegistroAcceso:
     boleta: str
-    matricula: str
+    placa: str
     tipo_evento: TipoEvento
     fecha_hora: datetime = field(default_factory=datetime.now)
     confianza_ocr: float = 1.0
@@ -55,26 +55,26 @@ class RegistroAcceso:
 
 
 class IReconocedorOCR(Protocol):
-    def extraer_matricula(self, ruta_imagen: str) -> ResultadoOCR:
+    def extraer_placa(self, ruta_imagen: str) -> ResultadoOCR:
         ...
 
 
 class ServicioValidacionCredencial:
-    """Implementa RF-01: Decodificación y validación de número de boleta del IPN."""
+    """Implementa RF-01: Lectura y validación de boleta del IPN."""
     PATRON_BOLETA = re.compile(r"^(?:BOLETA:)?(\d{10}|PE\d{8}|PP\d{8})$")
 
     @classmethod
-    def extraer_boleta(cls, cadena_qr: str) -> str:
-        limpia = cadena_qr.strip().upper()
+    def extraer_boleta(cls, codigo_barras: str) -> str:
+        limpia = codigo_barras.strip().upper()
         coincidencia = cls.PATRON_BOLETA.match(limpia)
         if not coincidencia:
-            raise ValueError(f"Formato de credencial inválido: '{cadena_qr}'")
+            raise ValueError(f"Formato de credencial inválido: '{codigo_barras}'")
         return coincidencia.group(1)
 
 
 class RepositorioHibridoSQLite:
     """
-    Implementa RF-03, RF-04 y RNF-06 (Tolerancia a fallos en modo local y sincronización).
+    Implementa RF-03, RF-04 y RNF-06 (Guardado local en SQLite y marca de sincronización).
     """
     def __init__(self, ruta_bd: str = ":memory:") -> None:
         self.conn = sqlite3.connect(ruta_bd)
@@ -87,7 +87,7 @@ class RepositorioHibridoSQLite:
             CREATE TABLE IF NOT EXISTS registros_acceso (
                 id_registro INTEGER PRIMARY KEY AUTOINCREMENT,
                 boleta TEXT NOT NULL,
-                matricula TEXT NOT NULL,
+                placa TEXT NOT NULL,
                 tipo_evento TEXT NOT NULL,
                 fecha_hora TEXT NOT NULL,
                 confianza_ocr REAL NOT NULL,
@@ -107,14 +107,14 @@ class RepositorioHibridoSQLite:
         cursor.execute(
             """
             INSERT INTO registros_acceso (
-                boleta, matricula, tipo_evento, fecha_hora, confianza_ocr,
+                boleta, placa, tipo_evento, fecha_hora, confianza_ocr,
                 estado, tipo_alerta, ruta_fotografia, id_guardia_resolucion,
                 motivo_resolucion, sincronizado
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 reg.boleta,
-                reg.matricula,
+                reg.placa,
                 reg.tipo_evento.value,
                 reg.fecha_hora.isoformat(),
                 reg.confianza_ocr,
@@ -134,7 +134,7 @@ class RepositorioHibridoSQLite:
         cursor = self.conn.cursor()
         cursor.execute(
             """
-            SELECT id_registro, boleta, matricula, tipo_evento, fecha_hora,
+            SELECT id_registro, boleta, placa, tipo_evento, fecha_hora,
                    confianza_ocr, estado, tipo_alerta, ruta_fotografia,
                    id_guardia_resolucion, motivo_resolucion, sincronizado
             FROM registros_acceso
@@ -151,7 +151,7 @@ class RepositorioHibridoSQLite:
         return RegistroAcceso(
             id_registro=fila[0],
             boleta=fila[1],
-            matricula=fila[2],
+            placa=fila[2],
             tipo_evento=TipoEvento(fila[3]),
             fecha_hora=datetime.fromisoformat(fila[4]),
             confianza_ocr=fila[5],
@@ -169,7 +169,7 @@ class RepositorioHibridoSQLite:
         autorizado: bool,
         id_guardia: str,
         motivo: str,
-        matricula_corregida: Optional[str] = None,
+        placa_corregida: Optional[str] = None,
     ) -> None:
         nuevo_estado = (
             EstadoMovimiento.AUTORIZADO_MANUAL
@@ -177,14 +177,14 @@ class RepositorioHibridoSQLite:
             else EstadoMovimiento.DENEGADO_MANUAL
         )
         cursor = self.conn.cursor()
-        if matricula_corregida:
+        if placa_corregida:
             cursor.execute(
                 """
                 UPDATE registros_acceso
-                SET estado = ?, id_guardia_resolucion = ?, motivo_resolucion = ?, matricula = ?
+                SET estado = ?, id_guardia_resolucion = ?, motivo_resolucion = ?, placa = ?
                 WHERE id_registro = ?
                 """,
-                (nuevo_estado.value, id_guardia, motivo, matricula_corregida, id_registro),
+                (nuevo_estado.value, id_guardia, motivo, placa_corregida, id_registro),
             )
         else:
             cursor.execute(
@@ -209,8 +209,8 @@ class RepositorioHibridoSQLite:
 
 class ControladorAccesoRAVE:
     """
-    Coordina los casos de uso CU-01 (Entrada), CU-02 (Salida) y CU-03/04 (Resolución de Alertas)
-    aplicando las reglas de negocio RN-01 a RN-04 y umbral RNF-02 (90%).
+    Coordina los casos de uso CU-01 (Entrada), CU-02 (Salida) y CU-03 (Alertas)
+    aplicando las reglas de negocio RN-01 a RN-05 y umbral RNF-02 (90%).
     """
     UMBRAL_CONFIANZA_OCR = 0.90
 
@@ -225,13 +225,13 @@ class ControladorAccesoRAVE:
         self.modo_offline = modo_offline
 
     @staticmethod
-    def normalizar_matricula(placa: str) -> str:
+    def normalizar_placa(placa: str) -> str:
         return re.sub(r"[^A-Z0-9]", "", placa.upper())
 
-    def registrar_entrada(self, codigo_qr: str, ruta_imagen: str) -> RegistroAcceso:
-        boleta = ServicioValidacionCredencial.extraer_boleta(codigo_qr)
-        res_ocr = self.reconocedor.extraer_matricula(ruta_imagen)
-        placa_norm = self.normalizar_matricula(res_ocr.matricula)
+    def registrar_entrada(self, codigo_barras: str, ruta_imagen: str) -> RegistroAcceso:
+        boleta = ServicioValidacionCredencial.extraer_boleta(codigo_barras)
+        res_ocr = self.reconocedor.extraer_placa(ruta_imagen)
+        placa_norm = self.normalizar_placa(res_ocr.placa)
 
         ultimo = self.repositorio.obtener_ultimo_movimiento_autorizado(boleta)
         estado = EstadoMovimiento.AUTORIZADO_AUTO
@@ -247,7 +247,7 @@ class ControladorAccesoRAVE:
 
         registro = RegistroAcceso(
             boleta=boleta,
-            matricula=placa_norm,
+            placa=placa_norm,
             tipo_evento=TipoEvento.ENTRADA,
             confianza_ocr=res_ocr.confianza,
             estado=estado,
@@ -257,10 +257,10 @@ class ControladorAccesoRAVE:
         )
         return self.repositorio.guardar(registro)
 
-    def registrar_salida(self, codigo_qr: str, ruta_imagen: str) -> RegistroAcceso:
-        boleta = ServicioValidacionCredencial.extraer_boleta(codigo_qr)
-        res_ocr = self.reconocedor.extraer_matricula(ruta_imagen)
-        placa_norm = self.normalizar_matricula(res_ocr.matricula)
+    def registrar_salida(self, codigo_barras: str, ruta_imagen: str) -> RegistroAcceso:
+        boleta = ServicioValidacionCredencial.extraer_boleta(codigo_barras)
+        res_ocr = self.reconocedor.extraer_placa(ruta_imagen)
+        placa_norm = self.normalizar_placa(res_ocr.placa)
 
         ultimo = self.repositorio.obtener_ultimo_movimiento_autorizado(boleta)
         estado = EstadoMovimiento.AUTORIZADO_AUTO
@@ -273,14 +273,14 @@ class ControladorAccesoRAVE:
         elif res_ocr.confianza < self.UMBRAL_CONFIANZA_OCR or not placa_norm:
             estado = EstadoMovimiento.EN_ALERTA
             alerta = TipoAlerta.BAJA_CONFIANZA_OCR
-        elif ultimo.matricula != placa_norm:
-            # RN-01 y RF-04: La matrícula de salida no coincide con la de entrada
+        elif ultimo.placa != placa_norm:
+            # RN-01 y RF-04: La placa de salida no coincide con la de entrada
             estado = EstadoMovimiento.EN_ALERTA
-            alerta = TipoAlerta.DISCREPANCIA_MATRICULA
+            alerta = TipoAlerta.DISCREPANCIA_PLACA
 
         registro = RegistroAcceso(
             boleta=boleta,
-            matricula=placa_norm,
+            placa=placa_norm,
             tipo_evento=TipoEvento.SALIDA,
             confianza_ocr=res_ocr.confianza,
             estado=estado,

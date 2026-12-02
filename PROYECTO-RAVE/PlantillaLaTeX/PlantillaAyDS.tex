@@ -89,7 +89,6 @@ Said Franco\\
 Camacho Garcia Hanna Yazmin\\[0.8cm]
 
 \textbf{Grupo:} 4BV1\\[0.6cm]
-\textbf{Versión del Documento:} 1.0\\[0.2cm]
 \textbf{Fecha:} \today
 \end{titlepage}
 
@@ -103,70 +102,70 @@ Camacho Garcia Hanna Yazmin\\[0.8cm]
 \guia{En esta sección se explica cómo nace el proyecto, qué problema busca atender, qué objetivos persigue y cómo se organizará el trabajo.}
 
 \subsection{Propuesta}
-En la Escuela Superior de Cómputo (ESCOM) del Instituto Politécnico Nacional (IPN), el ingreso y salida de motocicletas pertenecientes a la comunidad estudiantil se gestiona tradicionalmente mediante revisiones visuales y anotaciones manuales en bitácoras de papel por parte del personal de vigilancia en caseta. Este procedimiento manual ocasiona tres problemáticas operativas y de seguridad:
+En ESCOM, la entrada y salida de motos de la comunidad estudiantil se gestiona mediante anotaciones manuales en bitácoras del personal de vigilancia. Este procedimiento manual provoca tres problemas:
 \begin{enumerate}[noitemsep]
-    \item \textbf{Cuellos de botella en horas pico:} La transcripción manual del número de boleta, placa y hora de entrada/salida ralentiza el flujo vehicular en los cambios de turno (07:00, 13:30, 15:00 y 21:00 h).
-    \item \textbf{Vulnerabilidad ante sustracción o discrepancias en la salida:} Al no existir un cruce automatizado e inmediato entre el registro de entrada y el vehículo que pretende salir, resulta difícil verificar con certeza que el estudiante que egresa conduce la misma motocicleta con la que ingresó.
-    \item \textbf{Falta de trazabilidad y auditoría digital:} Las bitácoras físicas son propensas a errores de escritura, extravío y dificultad para consultar el historial ante un incidente.
+    \item \textbf{Tiempo perdido en la entrada/salida:} Escribir a mano el número de boleta, placa y hora de entrada/salida genera un cuello de botella para las motos en los cambios de turno  (13:30h y 15:00h).
+    \item \textbf{Falta de control al salir:} Como no se revisa al instante si quien sale lleva la misma moto con la que entró, es difícil estar seguros de que no haya cambios o robos.
+    \item \textbf{Problemas con las bitácoras:} Las bitácoras pueden llenarse mal, perderse o tardar mucho en revisarse cuando pasa algo.
 \end{enumerate}
 
-Para atender esta necesidad, el equipo propone el sistema \textbf{RAVE (Registro de Acceso Vehicular Escolar)}, una solución de software para el control automatizado y asistido de entradas y salidas de motocicletas en ESCOM. Su recorrido general de operación comprende:
+Para resolver esto, proponemos el sistema \textbf{RAVE (Registro de Acceso Vehicular Escolar)}, un programa que ayuda a controlar de forma automática la entrada y salida de motos en ESCOM. Y su forma de operar es la siguiente:
 \begin{itemize}[noitemsep]
-    \item \textbf{En la entrada:} El estudiante presenta su credencial institucional ante un lector óptico de código QR o de barras para extraer su número de boleta. Simultáneamente, una cámara instalada en el carril captura la imagen de la motocicleta y un módulo de Reconocimiento Óptico de Caracteres (OCR) extrae los caracteres de la matrícula. RAVE registra el movimiento de entrada vinculando boleta, matrícula, fotografía y marca de tiempo.
-    \item \textbf{En la salida:} El estudiante escanea nuevamente su credencial y la cámara captura la matrícula saliente. El sistema consulta la última entrada activa asociada a la boleta y comprueba que la matrícula coincida exactamente.
-    \item \textbf{Manejo de excepciones:} Ante la ausencia de una entrada previa, una discrepancia entre la placa de entrada y la de salida, o una lectura OCR con nivel de confianza inferior al 90\%, RAVE emite una alerta visual y sonora inmediata en el monitor de la caseta para que el guardia de seguridad inspeccione la evidencia fotográfica y autorice o deniegue el paso en un máximo de tres clics.
+    \item \textbf{Entrada:} El alumno pasa su credencial por un lector de código de barras para leer su boleta. Al mismo tiempo, una cámara en el carril toma una foto de la moto y un lector de texto en imagen (OCR) saca las letras y números de la placa. Con eso, RAVE guarda la entrada junto con la boleta, la placa, la foto y la hora.
+    \item \textbf{Salida:} El alumno vuelve a escanear su credencial y la cámara toma la placa de la moto con la que sale. El sistema busca su última entrada abierta y revisa que la placa sea exactamente la misma.
+    \item \textbf{Excepciones:} Si no aparece una entrada previa, la placa no coincide con la de entrada o el sistema no está seguro de la lectura de la placa (menos del 90\% de confianza), RAVE manda una alerta con sonido y aviso en pantalla a la caseta. Así el guardia revisa la foto y deja pasar o niega el paso en máximo tres clics.
 \end{itemize}
 
-\textbf{Delimitación del Alcance del Sistema (Criterio MoSCoW):}
-\begin{table}[H]
-\centering
-\footnotesize
-\begin{tabularx}{\textwidth}{|p{2.8cm}|X|}
-\hline
-\rowcolor{grisclaro}\textbf{Categoría} & \textbf{Alcance definido para el sistema RAVE} \\ \hline
-\textbf{Debe hacer} (\textit{Must Have}) & Escaneo de credencial (QR/barras), captura de imagen y reconocimiento de matrícula por OCR, registro de entradas/salidas en base de datos, validación cruzada boleta--matrícula al salir, alertas visuales/sonoras por discrepancia o salida sin entrada, e interfaz de resolución manual para el guardia. \\ \hline
-\textbf{Debería hacer} (\textit{Should Have}) & Panel administrativo con búsqueda por boleta, placa o rango de fechas, corrección justificada de registros con bitácora de auditoría y operación resiliente en modo local (\textit{offline}) con sincronización automática al restablecerse la red. \\ \hline
-\textbf{Podría hacer} (\textit{Could Have}) & Exportación de reportes estadísticos de afluencia por horario en formato CSV/PDF y panel de métricas de precisión del OCR. \\ \hline
-\textbf{No lo hará} (\textit{Won't Have}) & No accionará plumas electromecánicas físicas de forma autónoma sin supervisión del guardia, no realizará cobros de estacionamiento ni se conectará directamente a bases de datos policiales externas. \\ \hline
-\end{tabularx}
-\caption{Matriz de delimitación del alcance del sistema RAVE.}
-\end{table}
+\textbf{Alcance, estado actual y mejoras a futuro:}
+El sistema \textbf{RAVE} está pensado para controlar únicamente la entrada y salida de motos de alumnos de ESCOM que pasen su credencial institucional con código de barras en la caseta. Como este es un proyecto escolar sin presupuesto real para equipo físico, hoy contamos con un \textbf{lector de código de barras físico} (con el que comprobamos que al escanear la credencial obtenemos la boleta del alumno) y con un prototipo en Python y SQLite que valida las reglas de entrada, salida y alertas usando un \textbf{módulo OCR simulado}. Todavía no contamos con cámaras OCR instaladas ni hemos hecho pruebas en campo para medir su precisión real; sin embargo, la lectura automática de placas en foto (OCR) sigue siendo la meta principal del diseño.
+
+Quedan \textbf{fuera del alcance de esta primera versión}:
+\begin{itemize}[noitemsep]
+    \item Controlar coches, bicis u otros vehículos que no sean motos.
+    \item Registrar de forma automática a visitas o gente sin credencial del IPN.
+    \item Conectarse o consultar bases externas (como las del SAES o REPUVE).
+    \item Cobrar estacionamiento o manejar tarifas.
+\end{itemize}
+
+\textbf{Mejoras planeadas a futuro (si contáramos con algún tipo de inversión):}
+\begin{itemize}[noitemsep]
+    \item Instalar una cámara HD en la caseta y conectar el motor OCR real para probar su precisión con placas reales.
+    \item Colocar una \textbf{base física con ranura} donde el alumno deba meter su credencial física en una posición fija para escanearla, evitando fraudes como mostrar fotos de credenciales ajenas desde un teléfono.
+    \item Integrar \textbf{plumas o barreras de acceso} que se abran automáticamente una vez que el sistema compruebe que la boleta y la placa coinciden.
+\end{itemize}
 
 \subsection{Objetivo general}
-Desarrollar un sistema de información para el registro y control de acceso de las motocicletas que ingresan y egresan de la ESCOM-IPN, mediante la lectura del código de la credencial institucional y el reconocimiento óptico de caracteres (OCR) de matrículas vehiculares, con el propósito de reforzar la seguridad del plantel, agilizar el flujo en caseta y reducir los errores del registro manual.
+Hacer un sistema para registrar y controlar la entrada y salida de motos en ESCOM usando el código de barras de la credencial y la lectura de placas en foto (OCR), con el fin de mejorar la seguridad en la escuela, hacer más rápido el paso en la caseta y evitar los problemas de anotar todo a mano.
 
 \subsection{Objetivos específicos}
 \begin{enumerate}[noitemsep]
-    \item Leer y decodificar el código QR o de barras de la credencial institucional para obtener y validar el número de boleta del estudiante.
-    \item Capturar imágenes de las motocicletas en el carril de acceso y procesarlas mediante técnicas de visión artificial y OCR para extraer sus matrículas.
-    \item Almacenar de forma estructurada y persistente el número de boleta, matrícula reconocida, fotografía de evidencia, nivel de confianza, fecha, hora y tipo de movimiento (entrada o salida).
-    \item Validar automáticamente cada intento de salida comprobando la existencia de una entrada previa activa asociada a la boleta y la coincidencia exacta de la matrícula.
-    \item Generar alertas visuales y sonoras en tiempo real ante discrepancias de matrícula, intentos de salida sin registro previo o lecturas con baja confianza de OCR.
-    \item Proporcionar al personal de seguridad una interfaz ágil para inspeccionar incidencias y autorizar o denegar manualmente el acceso dejando registro del motivo.
-    \item Permitir al administrador consultar el historial de accesos, auditar incidencias y corregir registros bajo control de permisos.
+    \item Registrar cada entrada y salida con su foto, nivel de confianza, fecha y hora, leyendo la boleta desde el código de barras de la credencial y la placa mediante lectura en foto (OCR).
+    \item Revisar de forma automática cada salida comprobando que la boleta tenga una entrada abierta y que la placa coincida exactamente con la registrada al entrar.
+    \item Generar alertas en pantalla y con sonido ante problemas (placa distinta, salida sin entrada o baja confianza del OCR), dándole al guardia una vista rápida para autorizar o negar el paso a mano y anotar el motivo.
+    \item Ofrecer al administrador un panel con control de permisos para consultar el historial de accesos e incidencias y corregir registros cuando sea necesario.
 \end{enumerate}
 
 \subsection{Metodología}
-Para el desarrollo de RAVE se adoptó el marco de trabajo ágil \textbf{Scrum} complementado con prácticas de ingeniería de \textbf{Programación Extrema (XP)} (historias de usuario, tarjetas CRC, diseño simple, programación en parejas y pruebas de aceptación), debido a que el proyecto requiere validar incrementalmente el desempeño del módulo OCR y la usabilidad del panel del guardia.
+Para construir RAVE elegimos \textbf{Scrum} junto con prácticas de \textbf{Programación Extrema (XP)} (historias de usuario, tarjetas CRC, diseño sencillo, programación en parejas y pruebas de aceptación).
 
 \begin{itemize}[noitemsep]
-    \item \textbf{Organización temporal:} El proyecto se divide en \textbf{4 Sprints de 2 semanas cada uno} (8 semanas efectivas del semestre).
-    \item \textbf{Asignación de roles Scrum dentro del equipo:}
+    \item \textbf{Tiempos de trabajo:} Dividimos el proyecto en \textbf{4 Sprints de 2 semanas cada uno} (8 semanas efectivas, del 19 de octubre al 11 de diciembre).
+\item \textbf{Roles Scrum en el equipo:}
     \begin{itemize}[noitemsep]
-        \item \textbf{Product Owner (PO):} Flores Olivares Omar --- Responsable de mantener y priorizar el \textit{Product Backlog}, definir los criterios de aceptación y alinear el sistema con las reglas operativas de la caseta de ESCOM.
-        \item \textbf{Scrum Master (SM):} Camacho Garcia Hanna Yazmin --- Responsable de facilitar las ceremonias de Scrum, vigilar el cumplimiento de la Definición de Terminado (\textit{Definition of Done}) y eliminar impedimentos técnicos o de comunicación.
-        \item \textbf{Developers (Equipo de Desarrollo):} Flores Olivares Omar, Flores González Carlos Enrique, Said Franco y Camacho Garcia Hanna Yazmin --- Equipo multifuncional encargado del análisis, modelado UML/C4, codificación e integración de pruebas.
+        \item \textbf{Product Owner (PO):} Flores Olivares Omar --- Arma y ordena la lista de pendientes (\textit{Product Backlog}), define cuándo una tarea está bien hecha (criterios de aceptación) y cuida que el sistema sirva para lo que pasa en la caseta de ESCOM.
+        \item \textbf{Scrum Master (SM):} Camacho Garcia Hanna Yazmin --- Organiza las reuniones del equipo, revisa que se cumpla la Definición de Terminado (\textit{Definition of Done}) y ayuda a solucionar problemas técnicos o de comunicación.
+        \item \textbf{Developers (Equipo de Desarrollo):} Flores Olivares Omar, Flores González Carlos Enrique, Said Franco y Camacho Garcia Hanna Yazmin --- Entre todos hacemos el análisis, los diagramas UML/C4, el código y las pruebas.
     \end{itemize}
-    \item \textbf{Eventos y acuerdos de seguimiento:}
+    \item \textbf{Juntas y seguimiento:}
     \begin{itemize}[noitemsep]
-        \item \textit{Sprint Planning:} Al inicio de cada Sprint (lunes, 90 min) para seleccionar las historias de usuario del \textit{Product Backlog} hacia el \textit{Sprint Backlog}.
-        \item \textit{Daily Scrum:} Sincronización breve de 15 minutos tres veces por semana tras la sesión de clase para revisar avances y bloqueos.
-        \item \textit{Sprint Review y Retrospective:} Al cierre de cada quincena (viernes, 60 min) para inspeccionar el incremento de modelos/software construido y ajustar el proceso del equipo.
+        \item \textit{Sprint Planning:} Al empezar cada Sprint para elegir qué historias de usuario pasan de la lista general al trabajo (\textit{Sprint Backlog}).
+        \item \textit{Daily Scrum:} Junta rápida de 15 minutos, tres veces por semana después de clase, para ver qué avanzó cada quien y si algo nos está frenando.
+        \item \textit{Sprint Review y Retrospective:} Al terminar cada Sprint de dos semanas (viernes, 60 min) para revisar lo que ya funciona de los diagramas o del programa y mejorar cómo trabajamos.
     \end{itemize}
 \end{itemize}
 
 \subsection{Arquitectura del proyecto}
-A nivel preliminar funcional, la solución RAVE se estructura en cinco bloques modulares desacoplados que colaboran secuencialmente durante cada evento de acceso:
+A grandes rasgos, RAVE se divide en cinco bloques que trabajan uno tras otro cada vez que pasa una moto:
 
 \begin{figure}[H]
 \centering
@@ -175,23 +174,23 @@ A nivel preliminar funcional, la solución RAVE se estructura en cinco bloques m
     modulo/.style={rectangle, rounded corners=4pt, draw=escomazul, fill=grisclaro, thick, minimum width=3.4cm, minimum height=1.2cm, align=center, font=\footnotesize\bfseries},
     flecha/.style={-{Stealth[length=2.5mm]}, thick, draw=ipnguinda}
 ]
-    \node[modulo] (captura) {1. Módulo de Captura\\(Lector QR/Barras + Cámara)};
-    \node[modulo, right=of captura] (ocr) {2. Módulo de Visión\\y Reconocimiento OCR};
-    \node[modulo, right=of ocr] (validacion) {3. Módulo Central de\\Validación y Reglas};
-    \node[modulo, below=of ocr] (ui) {4. Interfaz de Caseta\\y Panel Administrador};
-    \node[modulo, below=of validacion] (bd) {5. Persistencia Híbrida\\(Servidor + SQLite Local)};
+    \node[modulo] (captura) {1. Módulo de Captura\\(Lector de Barras + Cámara)};
+    \node[modulo, right=of captura] (ocr) {2. Lectura de Placas\\en Foto (OCR)};
+    \node[modulo, right=of ocr] (validacion) {3. Módulo Central de\\Revisión y Reglas};
+    \node[modulo, below=of ocr] (ui) {4. Pantalla de Caseta\\y Panel Administrador};
+    \node[modulo, below=of validacion] (bd) {5. Base de Datos\\(Servidor + SQLite Local)};
 
-    \draw[flecha] (captura) -- node[above, font=\scriptsize]{Boleta + Fotograma} (ocr);
-    \draw[flecha] (ocr) -- node[above, font=\scriptsize]{Matrícula + Confianza} (validacion);
+    \draw[flecha] (captura) -- node[above, font=\scriptsize]{Boleta + Foto} (ocr);
+    \draw[flecha] (ocr) -- node[above, font=\scriptsize]{Placa + Confianza} (validacion);
     \draw[flecha] (validacion) -- node[left, font=\scriptsize]{Alertas / Estado} (ui);
-    \draw[flecha] (ui) -- node[right, font=\scriptsize]{Resolución manual} (validacion);
-    \draw[flecha, <->] (validacion) -- node[right, font=\scriptsize]{Consulta / Registro} (bd);
+    \draw[flecha] (ui) -- node[right, font=\scriptsize]{Decisión manual} (validacion);
+    \draw[flecha, <->] (validacion) -- node[right, font=\scriptsize]{Consulta / Guardado} (bd);
 \end{tikzpicture}
-\caption{Vista preliminar de bloques funcionales de la arquitectura del proyecto RAVE.}
+\caption{Vista inicial de los bloques principales de RAVE.}
 \end{figure}
 
 \subsection{Diagrama de contexto}
-El diagrama de contexto preliminar delimita la frontera del sistema \textbf{RAVE} como una unidad central e identifica los flujos de información de entrada y salida con los actores humanos y dispositivos periféricos del entorno de ESCOM:
+El diagrama de contexto marca el límite del sistema \textbf{RAVE} y muestra qué datos entran y salen entre el programa, las personas y el equipo de la caseta en ESCOM:
 
 \begin{figure}[H]
 \centering
@@ -203,41 +202,41 @@ El diagrama de contexto preliminar delimita la frontera del sistema \textbf{RAVE
 ]
     \node[sistema] (rave) {\textbf{0}\\Sistema\\RAVE};
 
-    \node[externo, above left=0.8cm and 2.3cm of rave] (est) {Estudiante};
-    \node[externo, below left=0.8cm and 2.3cm of rave] (dispositivos) {Lector QR / Cámara};
+    \node[externo, above left=0.8cm and 2.3cm of rave] (est) {Alumno};
+    \node[externo, below left=0.8cm and 2.3cm of rave] (dispositivos) {Lector de Barras / Cámara};
     \node[externo, above right=0.8cm and 2.3cm of rave] (guardia) {Guardia de Seguridad};
     \node[externo, below right=0.8cm and 2.3cm of rave] (admin) {Administrador};
 
     \draw[flujo] (est) -- node[above, sloped, font=\scriptsize]{Credencial y placa visible} (rave);
-    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Indicador de paso / alerta} (est);
+    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Aviso de paso / alerta} (est);
 
-    \draw[flujo] (dispositivos) -- node[above, sloped, font=\scriptsize]{Cadena QR + Imagen vehículo} (rave);
-    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Pulso de disparo de captura} (dispositivos);
+    \draw[flujo] (dispositivos) -- node[above, sloped, font=\scriptsize]{Código de barras + Foto de moto} (rave);
+    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Orden para tomar foto} (dispositivos);
 
     \draw[flujo] (rave) -- node[above, sloped, font=\scriptsize]{Alerta, foto y estado de acceso} (guardia);
-    \draw[flujo] (guardia) -- node[below, sloped, font=\scriptsize]{Autorización / Denegación manual} (rave);
+    \draw[flujo] (guardia) -- node[below, sloped, font=\scriptsize]{Paso autorizado / denegado a mano} (rave);
 
     \draw[flujo] (admin) -- node[above, sloped, font=\scriptsize]{Filtros de búsqueda y corrección} (rave);
-    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Bitácora e historial de movimientos} (admin);
+    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Historial y bitácora de accesos} (admin);
 \end{tikzpicture}
-\caption{Diagrama de contexto preliminar (Nivel 0) del sistema RAVE.}
+\caption{Diagrama de contexto inicial del sistema RAVE.}
 \end{figure}
 
 \subsection{Cronograma}
-El calendario de trabajo alinea los 4 Sprints de Scrum con las cinco disciplinas de evaluación del curso:
+Nuestro calendario abarca 8 semanas efectivas (desde mediados de octubre hasta la semana de entrega final, del lunes 7 al viernes 11 de diciembre), acomodando los 4 Sprints de Scrum con las etapas de la materia:
 
 \begin{table}[H]
 \centering
 \scriptsize
-\begin{tabularx}{\textwidth}{|c|p{2.4cm}|X|p{2.3cm}|p{2.6cm}|}
+\begin{tabularx}{\textwidth}{|c|p{2.4cm}|X|>{\raggedright\arraybackslash}p{2.6cm}|p{2.5cm}|}
 \hline
-\rowcolor{grisclaro}\textbf{Sprint} & \textbf{Disciplina / Etapa} & \textbf{Actividades y Artefactos Entregables} & \textbf{Periodo} & \textbf{Responsables} \\ \hline
-\textbf{Sprint 1} & Planeación y Requerimientos (10\%) & Propuesta, objetivos, visión (\textit{Product Box}), SRS (RF, RNF, RX), stakeholders, actores, reglas de negocio y \textit{Product Backlog}. & Semanas 1--2 & Omar Flores (PO), Hanna Camacho (SM) y Equipo \\ \hline
-\textbf{Sprint 2} & Modelo de Análisis (10\%) & Modelo de ambiente y contexto (C4), DCU, especificaciones de CU, tarjetas CRC, modelo de dominio, diccionario de datos, actividades, estados y flujo de IU. & Semanas 3--4 & Carlos Flores, Said Franco y Equipo \\ \hline
-\textbf{Sprint 3} & Modelo de Diseño (20\%) & Estilo arquitectónico, modelo de objetos, análisis de robustez (ECB), secuencia y comunicación, clases de software, componentes, paquetes y despliegue. & Semanas 5--6 & Todo el Equipo de Desarrollo \\ \hline
-\textbf{Sprint 4} & Implementación, Pruebas y Video (20\%) & Codificación del núcleo RAVE y OCR, ejecución de pruebas de aceptación, repositorio Git y grabación del video ejecutivo ($5\pm 2$ min). & Semanas 7--8 & Todo el Equipo de Desarrollo \\ \hline
+\rowcolor{grisclaro}\textbf{Sprint} & \textbf{Etapa} & \textbf{Actividades y Entregables} & \textbf{Periodo} & \textbf{Responsables} \\ \hline
+\textbf{Sprint 1} & Planeación y Requerimientos (10\%) & Propuesta, objetivos, visión (\textit{Product Box}), SRS (RF, RNF, RX), interesados (\textit{stakeholders}), actores, reglas de negocio y \textit{Product Backlog}. & Semanas 1--2\newline (19 al 30 de oct) & Omar Flores (PO), Hanna Camacho (SM) y Equipo \\ \hline
+\textbf{Sprint 2} & Modelo de Análisis (10\%) & Modelo de ambiente y contexto (C4), casos de uso (DCU y especificaciones), tarjetas CRC, modelo de dominio, diccionario de datos, algoritmos OCR, actividades, estados y navegación de pantallas. & Semanas 3--4\newline (2 al 13 de nov) & Carlos Flores, Said Franco y Equipo \\ \hline
+\textbf{Sprint 3} & Modelo de Diseño (20\%) & Estilo arquitectónico, modelo de objetos, análisis de robustez (ECB), secuencia y comunicación, clases de software, componentes y despliegue. & Semanas 5--6\newline (16 al 27 de nov) & Todo el Equipo de Desarrollo \\ \hline
+\textbf{Sprint 4} & Implementación, Pruebas y Entrega (20\%) & Prototipo en Python/SQLite con lector de barras y OCR simulado, pruebas de aceptación, repositorio en Git, video ($5\pm 2$ min) y entrega final (7 al 11 de dic). & Semanas 7--8\newline (30 de nov al 11 de dic) & Todo el Equipo de Desarrollo \\ \hline
 \end{tabularx}
-\caption{Cronograma general de actividades y entregas por Sprint del proyecto RAVE.}
+\caption{Cronograma general de actividades y entregas por Sprint del proyecto RAVE (octubre--diciembre 2026).}
 \end{table}
 
 % =========================================================================
@@ -253,83 +252,48 @@ El calendario de trabajo alinea los 4 Sprints de Scrum con las cinco disciplinas
 \begin{tabularx}{\textwidth}{|c|c|X|p{4.2cm}|}
 \hline
 \rowcolor{grisclaro}\textbf{Fecha} & \textbf{Versión} & \textbf{Descripción del cambio} & \textbf{Autor(es)} \\ \hline
-20/10/2026 & 0.1 & Integración inicial de planeación, propuesta y listado preliminar de requerimientos. & Flores Olivares O., Flores González C., Said F., Camacho Garcia H. \\ \hline
-01/11/2026 & 0.2 & Refinamiento de reglas de negocio, métricas verificables de RNF y Product Backlog. & Flores Olivares O., Camacho Garcia H. \\ \hline
-08/11/2026 & 0.3 & Elaboración completa del Modelo de Análisis (C4, Casos de Uso, CRC, Dominio, Diccionario de Datos y Navegación de IU). & Flores González C., Said F., Flores Olivares O. \\ \hline
-\today & 1.0 & Integración del Modelo de Diseño (Arquitectura, Objetos, Robustez, Secuencia, Clases, Componentes, Despliegue) e Implementación y Pruebas verificadas. & Equipo RAVE completo (Grupo 4BV1) \\ \hline
+23/10/2026 & 0.1 & Primera versión de planeación, propuesta y lista inicial de requerimientos (Sprint 1). & Flores Olivares O., Flores González C., Said F., Camacho Garcia H. \\ \hline
+30/10/2026 & 0.2 & Ajuste de reglas de negocio, metas medibles de RNF y \textit{Product Backlog} (cierre de Sprint 1). & Flores Olivares O., Camacho Garcia H. \\ \hline
+13/11/2026 & 0.3 & Elaboración completa del Modelo de Análisis: C4, Casos de Uso, CRC, Dominio, Diccionario de Datos, algoritmos y navegación de pantallas (cierre de Sprint 2). & Flores González C., Said F., Flores Olivares O. \\ \hline
+27/11/2026 & 0.4 & Integración del Modelo de Diseño: arquitectura, objetos, robustez, secuencia, comunicación, clases, componentes y despliegue (cierre de Sprint 3). & Equipo RAVE completo (Grupo 4BV1) \\ \hline
+\today & 1.0 & Integración del prototipo en Python/SQLite, pruebas con OCR simulado, revisión general y preparación de entrega final (Sprint 4: 7 al 11 de dic). & Equipo RAVE completo (Grupo 4BV1) \\ \hline
 \end{tabularx}
-\caption{Historial de revisiones y control de versiones del documento RAVE.}
+\caption{Historial de cambios y versiones del documento RAVE.}
 \end{table}
 
 \subsection{Visión del producto}
-Siguiendo la estructura de declaración de visión de Karl Wiegers:
+Usando la plantilla de declaración de visión de Karl Wiegers:
 \begin{quote}
-\textbf{Para} el personal de seguridad, la administración y la comunidad estudiantil motociclista de la ESCOM-IPN, \textbf{quienes} requieren agilizar el ingreso y egreso vehicular sin comprometer la seguridad contra el robo o uso no autorizado de motocicletas, \textbf{el sistema RAVE} es un sistema automatizado de control y auditoría de acceso vehicular \textbf{que} vincula en tiempo real el número de boleta de la credencial institucional con la matrícula reconocida mediante visión artificial (OCR) en la entrada y valida su coincidencia exacta en la salida. \textbf{A diferencia de} las bitácoras manuales en papel o la simple inspección visual sin registro cruzado, \textbf{nuestro producto} detecta discrepancias en menos de 2.5 segundos, emite alertas inmediatas con evidencia fotográfica y opera de forma continua incluso ante caídas temporales de la red local.
+\textbf{Para} los guardias de seguridad, el personal administrativo y los alumnos que llegan en moto a ESCOM-IPN, \textbf{quienes} necesitan entrar y salir rápido sin arriesgarse a robos o a que alguien saque una moto ajena, \textbf{el sistema RAVE} es un programa de control de acceso vehicular \textbf{que} liga al instante la boleta de la credencial con la placa leída en foto (OCR) al entrar y revisa que sea exactamente la misma al salir. \textbf{A diferencia de} anotar todo en libretas de papel o revisar solo a ojo, \textbf{nuestro producto} detecta si algo no cuadra en menos de 2.5 segundos, lanza alertas con foto al momento y sigue funcionando aunque se caiga temporalmente la red de la escuela.
 \end{quote}
 
-\textbf{Actividad Auxiliar --- Caja del Producto (\textit{Product Box}):}
-\begin{table}[H]
-\centering
-\footnotesize
-\begin{tabularx}{\textwidth}{|p{4.5cm}|X|}
-\hline
-\rowcolor{ipnguinda!15}\multicolumn{2}{|c|}{\textbf{\large RAVE --- Registro de Acceso Vehicular Escolar (ESCOM-IPN)}} \\ \hline
-\multicolumn{2}{|c|}{\textit{``Tu motocicleta segura desde que entras a clase hasta que vuelves a casa: escanea, valida y avanza en 2.5 segundos''}} \\ \hline
-\textbf{Beneficios Principales para ESCOM} & \textbf{Características Tecnológicas Destacadas} \\ \hline
-\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
-    \item Elimina las filas lentas por anotación manual en libreta.
-    \item Impide que una motocicleta salga con una boleta distinta a la que la ingresó.
-    \item Respaldo fotográfico de cada movimiento con fecha y hora exacta.
-    \item Resolución de incidencias por el guardia en máximo 3 clics.
-\end{itemize} &
-\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
-    \item Lectura dual de códigos QR y códigos de barras institucionales.
-    \item Reconocimiento automático de matrículas por OCR ($\ge 90\%$ de precisión).
-    \item Motor de reglas con alertas visuales y sonoras en tiempo real.
-    \item Arquitectura resiliente \textit{Offline-First} con sincronización SQLite/PostgreSQL.
-\end{itemize} \\ \hline
-\end{tabularx}
-\caption{Diseño de la Caja del Producto (\textit{Product Box}) para el sistema RAVE.}
-\end{table}
-
 \subsection{Requerimientos de software}
-La Especificación de Requerimientos de Software (SRS) adopta una estructura adaptada del estándar \textbf{IEEE Std 830} y la taxonomía de Ian Sommerville, conservando las secciones verificables aplicables al dominio de ESCOM.
-
 \subsubsection{Requerimientos funcionales}
 \begin{itemize}[leftmargin=*,itemsep=3pt]
-    \item \textbf{RF-01 Escaneo y validación de credencial:} El sistema debe capturar la cadena proveniente del lector óptico (código QR o código de barras) y extraer mediante validación de formato el número de boleta de 10 dígitos del estudiante.
-    \item \textbf{RF-02 Captura fotográfica y extracción OCR de matrícula:} Al detectarse una boleta válida, el sistema debe activar la cámara del carril, capturar un fotograma de la motocicleta y ejecutar el motor OCR para obtener la cadena alfanumérica de la matrícula y su porcentaje de confianza ($0.0$ a $1.0$).
-    \item \textbf{RF-03 Registro de movimiento vehicular:} El sistema debe almacenar para cada evento el identificador único, número de boleta, matrícula normalizada, fecha y hora exacta, tipo de movimiento (\texttt{ENTRADA} o \texttt{SALIDA}), ruta de la fotografía, nivel de confianza OCR y estado de validación.
-    \item \textbf{RF-04 Validación cruzada de salida:} Cuando un estudiante solicite registrar una \texttt{SALIDA}, el sistema debe consultar el último movimiento autorizado asociado a su boleta y comprobar: (a) que dicho movimiento sea de tipo \texttt{ENTRADA} y (b) que la matrícula reconocida en la salida coincida exactamente con la matrícula registrada en la entrada.
-    \item \textbf{RF-05 Emisión de alertas visuales y sonoras:} El sistema debe activar una alerta visual destacada en el monitor de caseta y reproducir una señal acústica cuando ocurra cualquiera de las siguientes condiciones: salida sin entrada previa, discrepancia entre matrícula de entrada y de salida, entrada duplicada sin salida intermedia, o nivel de confianza del OCR inferior al 90\%.
-    \item \textbf{RF-06 Validación manual e intervención del guardia:} Ante un evento en estado de alerta, el sistema debe mostrar al guardia de seguridad la fotografía recién capturada junto a los datos de la entrada previa (si existen), permitiéndole corregir manualmente los caracteres de la placa si hubo error de OCR y elegir entre \textit{Autorizar paso} o \textit{Denegar paso} registrando un motivo obligatorio.
-    \item \textbf{RF-07 Consulta y corrección administrativa de registros:} El sistema debe permitir al usuario con rol Administrador buscar registros históricos por número de boleta, matrícula, fecha o estado de alerta, así como editar registros erróneos conservando una bitácora de auditoría con el usuario, fecha y motivo del cambio.
-    \item \textbf{RF-08 Operación en modo local y sincronización diferida:} Si se interrumpe la comunicación con la base de datos central, el sistema debe almacenar los movimientos en un almacén local SQLite marcándolos como pendientes de sincronización y transmitirlos automáticamente en segundo plano al restablecerse la conexión.
+    \item \textbf{RF-01 Lectura y revisión de credencial:} El sistema debe leer el código de barras de la credencial desde el escáner y revisar que el formato corresponda a una boleta válida de 10 dígitos del alumno.
+    \item \textbf{RF-02 Foto de la moto y lectura de placa (OCR):} Al detectar una boleta válida, el sistema debe activar la cámara del carril, tomar una foto de la moto y pasarla por el lector OCR para sacar el texto de la placa y qué tan segura fue la lectura [0 a 1].
+    \item \textbf{RF-03 Guardado de cada entrada y salida:} El sistema debe guardar en cada movimiento un identificador único, boleta, placa en formato limpio, fecha y hora exacta, tipo de movimiento (\texttt{ENTRADA} o \texttt{SALIDA}), ruta de la foto, confianza del OCR y estado del acceso.
+    \item \textbf{RF-04 Revisión automática al salir:} Cuando un alumno registre una \texttt{SALIDA}, el sistema debe buscar el último movimiento autorizado de esa boleta y revisar dos cosas: (a) que ese movimiento sea una \texttt{ENTRADA} abierta y (b) que la placa leída al salir sea exactamente la misma que al entrar.
+    \item \textbf{RF-05 Alertas en pantalla y con sonido:} El sistema debe mostrar una alerta llamativa en el monitor de la caseta y reproducir un sonido si pasa cualquiera de estos casos: salida sin entrada previa, placa diferente entre entrada y salida, doble entrada sin haber salido, o confianza del OCR menor al 90\%.
+    \item \textbf{RF-06 Revisión manual por el guardia:} Cuando salte una alerta, el sistema debe mostrarle al guardia la foto recién tomada junto con los datos de la entrada previa (si existe), dejarle corregir la placa a mano si el OCR falló y permitirle elegir entre \textit{Autorizar paso} o \textit{Denegar paso} anotando un motivo obligatorio.
+    \item \textbf{RF-07 Consulta y corrección por el administrador:} El sistema debe dejar al usuario Administrador buscar movimientos por boleta, placa, fecha o alerta, y corregir registros con error guardando en una bitácora quién hizo el cambio, cuándo y por qué.
+    \item \textbf{RF-08 Trabajo sin red y sincronización posterior:} Si se cae la conexión con la base de datos central, el sistema debe guardar los movimientos en una base local SQLite marcados como pendientes y subirlos automáticamente en cuanto regrese la red.
 \end{itemize}
 
 \subsubsection{Requerimientos no funcionales}
-Cada requerimiento no funcional especifica su categoría según Sommerville, su métrica cuantitativa y su protocolo formal de comprobación:
-
-\begin{table}[H]
-\centering
-\scriptsize
-\begin{tabularx}{\textwidth}{|c|p{2.2cm}|X|X|}
-\hline
-\rowcolor{grisclaro}\textbf{ID} & \textbf{Categoría y Atributo} & \textbf{Especificación del Requerimiento No Funcional} & \textbf{Métrica y Método de Comprobación} \\ \hline
-\textbf{RNF-01} & Producto / Eficiencia de Rendimiento & El tiempo total transcurrido desde la lectura del código de la credencial hasta la presentación del veredicto (\textit{Autorizado} o \textit{En Alerta}) en pantalla no debe superar \textbf{2.5 segundos} por motocicleta. & \textbf{Medición:} Diferencia de marcas de tiempo ($\Delta t = t_{\text{veredicto}} - t_{\text{lecturaQR}}$) en el registro de ejecución sobre una muestra de 50 eventos consecutivos; el percentil 95 debe cumplir $\Delta t \le 2500\text{ ms}$. \\ \hline
-\textbf{RNF-02} & Producto / Confiabilidad y Precisión & El módulo de visión artificial y OCR debe alcanzar una exactitud de reconocimiento completo de matrícula de al menos \textbf{90\%} bajo condiciones normales de iluminación en la caseta. & \textbf{Medición:} Prueba controlada con un conjunto de validación de 100 imágenes reales de placas limpias y sin obstrucción física ($\text{Exactitud} = \frac{\text{Placas exactas}}{100} \ge 0.90$). \\ \hline
-\textbf{RNF-03} & Producto / Disponibilidad & El sistema debe mantener una disponibilidad operativa de al menos \textbf{99.5\%} durante el horario escolar de atención (06:30 a 22:00 h, lunes a sábado). & \textbf{Medición:} Monitoreo de tiempo activo (\textit{uptime}) combinado entre modo conectado y modo de respaldo local SQLite (máximo 4.6 minutos de inactividad no planificada por jornada de 15.5 h). \\ \hline
-\textbf{RNF-04} & Externo y Producto / Seguridad y Privacidad & El acceso a las funciones de caseta y administración debe restringirse mediante autenticación por roles (RBAC), almacenando contraseñas con hash criptográfico (\texttt{SHA-256}/\texttt{bcrypt}) y resguardando las imágenes localmente conforme a los lineamientos de protección de datos del IPN. & \textbf{Comprobación:} Prueba de penetración básica verificando que un usuario sin sesión o con rol Guardia no pueda acceder a rutas de edición administrativa ni leer contraseñas en texto plano en la base de datos. \\ \hline
-\textbf{RNF-05} & Producto / Usabilidad & La interfaz del guardia de seguridad debe permitir atender y resolver una alerta de acceso en un máximo de \textbf{3 clics o pulsaciones de tecla}. & \textbf{Comprobación:} Evaluación heurística y conteo de interacciones sobre el flujo de pantalla de alerta: (1) Seleccionar motivo predefinido, (2) Corregir placa opcionalmente y (3) Clic en \textit{Autorizar} o \textit{Denegar}. \\ \hline
-\textbf{RNF-06} & Producto / Tolerancia a Fallos & Ante la pérdida de conectividad con el servidor central, el sistema debe conmutar automáticamente a la base de datos local SQLite en menos de \textbf{1 segundo} sin perder ningún evento en curso, y sincronizar el 100\% de los registros pendientes al recuperarse la red. & \textbf{Comprobación:} Prueba de desconexión de red simulada registrando 10 movimientos en modo \textit{offline} y comprobando su inserción íntegra tras reconectar (\texttt{test\_PA05}). \\ \hline
-\end{tabularx}
-\caption{Especificación de Requerimientos No Funcionales (RNF) con métricas y métodos de comprobación.}
-\end{table}
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+    \item \textbf{RNF-01 Rapidez de respuesta:} Desde que el alumno pasa su credencial hasta que en pantalla sale \textit{Autorizado} o \textit{En Alerta} no deben pasar más de \textbf{2.5 segundos} por moto. Esto se probará midiendo cuánto tarda el sistema con 50 motos pasando una tras otra; por ahora el programa en Python responde casi al instante, pero falta medir el tiempo completo cuando se conecten la cámara y el lector OCR reales.
+    \item \textbf{RNF-02 Precisión al leer placas (OCR):} Con la cámara y el OCR reales conectados, el sistema debe leer bien al menos el \textbf{90\%} de las placas cuando haya luz normal en la caseta. Para comprobarlo se harán pruebas con 100 fotos reales de placas limpias y visibles, lo cual queda pendiente porque no contamos con cámara ni con fotos reales de prueba.
+    \item \textbf{RNF-03 Disponibilidad en horario escolar:} El sistema debe estar funcionando al menos el \textbf{99.5\%} del horario de clases (de 06:30 a 22:00 h, lunes a sábado), lo que equivale a no fallar más de 4.6 minutos al día sumando el trabajo normal con red y el respaldo local en SQLite.
+    \item \textbf{RNF-04 Seguridad y permisos:} Para entrar a las pantallas de caseta y administración se debe pedir usuario y contraseña según el rol (Guardia o Administrador), guardando las contraseñas cifradas y cuidando las fotos en local según las reglas del IPN; además, a futuro una base física para apoyar la credencial ayudará a evitar fraudes con fotos en el celular. Esto se comprueba verificando que nadie sin sesión o con cuenta de Guardia pueda editar registros ni ver contraseñas legibles.
+    \item \textbf{RNF-05 Facilidad de uso en caseta:} El guardia debe poder revisar y resolver cualquier alerta en máximo \textbf{3 clics}, siguiendo pasos sencillos: elegir el motivo, corregir la placa a mano si hace falta y presionar \textit{Autorizar} o \textit{Denegar}.
+    \item \textbf{RNF-06 Aguante ante fallos de red:} Si se cae el internet o la conexión con la base central, el sistema debe guardar los datos en SQLite local en menos de \textbf{1 segundo} sin perder ningún registro y subirlos solos cuando regrese la red. En el prototipo ya se probó el guardado local y el marcado de pendientes, mientras que la subida a un servidor PostgreSQL real queda para después.
+\end{itemize}
 
 \textbf{Restricciones de Diseño y Desarrollo (RX):}
 \begin{itemize}[leftmargin=*,noitemsep]
-    \item \textbf{RX-01 Lenguaje y Entorno:} El núcleo del sistema debe desarrollarse en \textbf{Python 3.11+} por su ecosistema nativo de visión artificial (\textit{OpenCV / EasyOCR}) y soporte integrado para SQLite/PostgreSQL.
-    \item \textbf{RX-02 Hardware existente:} La solución debe operar sobre una computadora estándar de caseta conectada a un lector óptico USB HID y una cámara HD 1080p sin requerir sensores propietarios de radiofrecuencia (RFID) en las motocicletas.
+    \item \textbf{RX-01 Lenguaje y herramientas:} El sistema se desarrolla en \textbf{Python 3.11+} por su soporte directo para SQLite y por las librerías de visión por computadora y OCR (\textit{OpenCV / EasyOCR}) previstas para la integración con cámara.
+    \item \textbf{RX-02 Equipo y presupuesto:} Al ser un proyecto sin presupuesto real, hoy solo se dispone de una computadora estándar y un \textbf{lector de código de barras USB} para leer la boleta de la credencial. La cámara, la base física para credenciales y las plumas de acceso quedan proyectadas como equipo a incorporar a futuro.
 \end{itemize}
 
 \subsection{Definición de stakeholders}
@@ -338,15 +302,15 @@ Cada requerimiento no funcional especifica su categoría según Sommerville, su 
 \footnotesize
 \begin{tabularx}{\textwidth}{|p{3.4cm}|X|c|}
 \hline
-\rowcolor{grisclaro}\textbf{Stakeholder} & \textbf{Interés, Necesidades o Participación en el Proyecto} & \textbf{Impacto (1--10)} \\ \hline
-Equipo de desarrollo RAVE & Analizar, diseñar, construir, probar y documentar el sistema conforme a los estándares de la Unidad de Aprendizaje. & 10 \\ \hline
-Guardia de seguridad / Vigilancia en caseta & Operar el monitor de acceso en tiempo real, recibir alertas claras y resolver incidencias de forma rápida sin entorpecer la fila vehicular. & 9 \\ \hline
-Estudiantes usuarios de motocicleta & Ingresar y salir del estacionamiento escolar de forma ágil con la certeza de que su vehículo no podrá ser retirado por terceros. & 9 \\ \hline
-Administrador del sistema / Unidad de Informática (UDI) & Consultar bitácoras históricas, auditar incidencias, gestionar usuarios y dar mantenimiento a la plataforma. & 8 \\ \hline
-Subdirección Administrativa y Autoridades ESCOM & Disminuir incidentes de seguridad patrimonial dentro del plantel y contar con estadísticas confiables de ocupación vehicular. & 9 \\ \hline
-Docente evaluador de Análisis y Diseño de Sistemas & Evaluar la calidad metodológica, trazabilidad y rigor técnico de los artefactos de ingeniería de software producidos. & 10 \\ \hline
+\rowcolor{grisclaro}\textbf{Stakeholder} & \textbf{Interés, Necesidad o Papel en el Proyecto} & \textbf{Impacto (1--10)} \\ \hline
+Equipo de desarrollo RAVE & Analizar, diseñar, programar, probar y documentar el sistema cumpliendo con lo que pide la materia. & 10 \\ \hline
+Guardia de seguridad / Vigilancia en caseta & Usar la pantalla de acceso en vivo, recibir alertas claras y resolver problemas rápido sin hacer fila de motos. & 9 \\ \hline
+Alumnos que llegan en moto & Entrar y salir rápido del estacionamiento con la tranquilidad de que nadie más puede llevarse su moto. & 9 \\ \hline
+Administrador del sistema & Revisar historiales, auditar problemas, administrar usuarios y dar mantenimiento al programa. & 8 \\ \hline
+Subdirección Administrativa y Autoridades ESCOM & Bajar los robos o incidentes en el estacionamiento y tener datos confiables de cuántas motos entran al plantel. & 9 \\ \hline
+Docente de Análisis y Diseño de Sistemas & Evaluar que el proyecto siga bien la metodología, tenga trazabilidad y cumpla con el rigor técnico de la materia. & 10 \\ \hline
 \end{tabularx}
-\caption{Matriz de identificación y análisis de interesados (\textit{Stakeholders}) del proyecto RAVE.}
+\caption{Lista de interesados (\textit{Stakeholders}) del proyecto RAVE.}
 \end{table}
 
 \subsection{Definición de actores}
@@ -355,53 +319,53 @@ Docente evaluador de Análisis y Diseño de Sistemas & Evaluar la calidad metodo
 \footnotesize
 \begin{tabularx}{\textwidth}{|p{3cm}|p{2.9cm}|X|}
 \hline
-\rowcolor{grisclaro}\textbf{Actor} & \textbf{Tipo y Clasificación} & \textbf{Objetivo e Interacción con el Sistema RAVE} \\ \hline
-\textbf{Estudiante} & Humano / Actor Primario & Presenta su credencial institucional en el lector y posiciona su motocicleta frente a la cámara para registrar su entrada o salida del plantel. \\ \hline
-\textbf{Guardia de seguridad} & Humano / Actor Primario y de Respuesta & Supervisa el panel de acceso en caseta, atiende las alertas visuales/sonoras, inspecciona la fotografía del vehículo y autoriza o deniega manualmente el paso. \\ \hline
-\textbf{Administrador} & Humano / Actor Primario & Inicia sesión en el módulo administrativo para consultar el historial de accesos, generar reportes y corregir registros justificados. \\ \hline
-\textbf{Lector de credenciales} & Dispositivo externo / Actor Secundario & Escanea ópticamente el código QR o de barras de la credencial y transmite la cadena de caracteres con el número de boleta hacia RAVE. \\ \hline
-\textbf{Cámara de acceso} & Dispositivo externo / Actor Secundario & Captura el flujo de video o fotograma de la parte posterior/frontal de la motocicleta cuando RAVE se lo solicita y entrega la imagen digital. \\ \hline
+\rowcolor{grisclaro}\textbf{Actor} & \textbf{Tipo} & \textbf{Qué hace con el sistema RAVE} \\ \hline
+\textbf{Alumno} & Humano / Actor Primario & Pasa su credencial por el lector de código de barras y coloca su moto frente a la cámara para registrar su entrada o salida. \\ \hline
+\textbf{Guardia de seguridad} & Humano / Actor Primario & Vigila la pantalla de la caseta, atiende las alertas con sonido y aviso visual, revisa la foto de la moto y autoriza o niega el paso a mano. \\ \hline
+\textbf{Administrador} & Humano / Actor Primario & Entra al panel administrativo para buscar el historial de accesos y corregir registros cuando haya un error justificado. \\ \hline
+\textbf{Lector de código de barras} & Equipo externo / Actor Secundario & Lee el código de barras de la credencial del alumno y manda el texto con la boleta a RAVE. \\ \hline
+\textbf{Cámara de acceso} & Equipo externo / Actor Secundario & Toma la foto de la moto en el carril cuando RAVE se lo pide y le entrega la imagen para leer la placa. \\ \hline
 \end{tabularx}
-\caption{Catálogo de actores primarios y secundarios del sistema RAVE.}
+\caption{Actores primarios y secundarios del sistema RAVE.}
 \end{table}
-\textit{Nota arquitectónica:} Tanto el motor de Reconocimiento Óptico de Caracteres (OCR) como la Base de Datos Híbrida se modelan como \textbf{subsistemas/componentes internos} dentro de la frontera de RAVE, dado que son ejecutados y controlados directamente por el software desarrollado por el equipo.
+\textit{Nota de alcance técnico:} Tanto el lector OCR de placas como la base de datos forman parte de los \textbf{componentes internos} de RAVE, porque los controla directamente el programa que desarrolla el equipo.
 
 \subsection{Reglas del negocio}
-Siguiendo el formato detallado de reglas de negocio de Scott Ambler:
+Siguiendo el formato de reglas de negocio de Scott Ambler:
 
 \begin{table}[H]
 \centering
 \scriptsize
 \begin{tabularx}{\textwidth}{|c|p{2.5cm}|X|p{2.8cm}|c|}
 \hline
-\rowcolor{grisclaro}\textbf{ID} & \textbf{Nombre y Tipo} & \textbf{Enunciado Formal y Motivación} & \textbf{Fuente / Responsable} & \textbf{RF/RNF vinculados} \\ \hline
-\textbf{RN-01} & Correspondencia obligatoria en salida (\textit{Restricción de integridad}) & \textbf{Enunciado:} Para autorizar automáticamente la salida de una motocicleta, debe existir un registro previo de \texttt{ENTRADA} activo asociado a la misma boleta y la matrícula detectada en la salida debe ser idéntica a la de entrada.\newline \textbf{Motivación:} Impedir la sustracción de motocicletas con credenciales ajenas. & Normatividad de vigilancia física ESCOM-IPN & RF-03, RF-04, RF-05 \\ \hline
-\textbf{RN-02} & Atención obligatoria de alertas (\textit{Regla operativa}) & \textbf{Enunciado:} Ninguna motocicleta cuyo movimiento haya generado estado \texttt{EN\_ALERTA} puede egresar sin que el guardia en turno registre una resolución explícita (\texttt{AUTORIZADO\_MANUAL} o \texttt{DENEGADO\_MANUAL}) con su motivo.\newline \textbf{Motivación:} Garantizar responsabilidad y trazabilidad ante anomalías. & Jefatura de Seguridad y Vigilancia ESCOM & RF-05, RF-06, RNF-05 \\ \hline
-\textbf{RN-03} & Sello temporal inmutable (\textit{Regla de auditoría}) & \textbf{Enunciado:} Todo registro de acceso e intervención manual debe sellarse automáticamente con la fecha y hora del reloj del sistema en formato ISO-8601 sin posibilidad de ser alterado manualmente por el guardia.\newline \textbf{Motivación:} Asegurar validez probatoria de la bitácora en caso de siniestro. & Subdirección Administrativa ESCOM & RF-03, RF-07, RNF-04 \\ \hline
-\textbf{RN-04} & Umbral mínimo de confianza OCR (\textit{Regla de inferencia}) & \textbf{Enunciado:} Si el motor OCR devuelve una confianza inferior a $0.90$ (90\%) o una cadena vacía, el sistema no debe dar por válida la placa automáticamente y debe escalar el evento a revisión humana del guardia.\newline \textbf{Motivación:} Evitar falsos positivos o falsos rechazos por placas sucias, dobladas o con poca luz. & Equipo de Ingeniería RAVE / Seguridad & RF-02, RF-05, RF-06, RNF-02 \\ \hline
-\textbf{RN-05} & Prohibición de entradas consecutivas sin salida (\textit{Restricción de estado}) & \textbf{Enunciado:} Un mismo número de boleta no puede registrar dos movimientos de \texttt{ENTRADA} consecutivos sin haber registrado previamente una \texttt{SALIDA} válida, salvo autorización manual justificada.\newline \textbf{Motivación:} Evitar el préstamo de una misma credencial para ingresar múltiples vehículos. & Vigilancia ESCOM & RF-03, RF-05, RF-06 \\ \hline
+\rowcolor{grisclaro}\textbf{ID} & \textbf{Nombre y Tipo} & \textbf{Regla y Motivo} & \textbf{Fuente / Responsable} & \textbf{RF/RNF ligados} \\ \hline
+\textbf{RN-01} & Coincidencia obligatoria al salir (\textit{Restricción de integridad}) & \textbf{Regla:} Para dejar salir una moto en automático, la boleta debe tener una \texttt{ENTRADA} abierta y la placa leída al salir debe ser idéntica a la de entrada.\newline \textbf{Motivo:} Evitar que alguien saque una moto usando otra credencial. & Normas de vigilancia ESCOM-IPN & RF-03, RF-04, RF-05 \\ \hline
+\textbf{RN-02} & Atención obligatoria de alertas (\textit{Regla operativa}) & \textbf{Regla:} Ninguna moto que haya quedado \texttt{EN\_ALERTA} puede salir hasta que el guardia en turno registre su decisión (\texttt{AUTORIZADO\_MANUAL} o \texttt{DENEGADO\_MANUAL}) y anote el motivo.\newline \textbf{Motivo:} Dejar rastro de quién autorizó cada caso especial. & Vigilancia ESCOM & RF-05, RF-06, RNF-05 \\ \hline
+\textbf{RN-03} & Fecha y hora fijas (\textit{Regla de auditoría}) & \textbf{Regla:} Cada entrada, salida o decisión manual debe guardarse con la fecha y hora automática del sistema (formato ISO-8601), sin que el guardia pueda modificarla.\newline \textbf{Motivo:} Asegurar que la bitácora sea confiable si ocurre un incidente. & Subdirección Administrativa ESCOM & RF-03, RF-07, RNF-04 \\ \hline
+\textbf{RN-04} & Confianza mínima del OCR (\textit{Regla de inferencia}) & \textbf{Regla:} Si el OCR devuelve una confianza menor a $0.90$ (90\%) o no lee nada, el sistema no acepta la placa en automático y manda el caso al guardia para revisión manual.\newline \textbf{Motivo:} Evitar errores por placas sucias, dobladas o con poca luz. & Equipo de Ingeniería RAVE / Seguridad & RF-02, RF-05, RF-06, RNF-02 \\ \hline
+\textbf{RN-05} & No permitir dos entradas seguidas (\textit{Restricción de estado}) & \textbf{Regla:} Una misma boleta no puede registrar dos \texttt{ENTRADA} seguidas sin una \texttt{SALIDA} en medio, salvo que el guardia lo autorice a mano con motivo.\newline \textbf{Motivo:} Evitar que presten una sola credencial para meter varias motos. & Vigilancia ESCOM & RF-03, RF-05, RF-06 \\ \hline
 \end{tabularx}
-\caption{Especificación detallada de Reglas del Negocio del sistema RAVE.}
+\caption{Reglas del negocio del sistema RAVE.}
 \end{table}
 
 \subsection{Gestión del proyecto}
-El trabajo del equipo se gestiona mediante el siguiente \textbf{Product Backlog priorizado} con estimación en puntos de historia (serie de Fibonacci) y trazabilidad directa hacia los requerimientos:
+Para organizar las entregas del equipo armamos la siguiente lista de pendientes ordenada por importancia (\textbf{Product Backlog}). Cada tarea tiene un número de dificultad del \textbf{1 al 5} (donde 1 es fácil y claro, y 5 es más pesado o con partes por resolver) y está conectada con los requisitos del sistema:
 
 \begin{table}[H]
 \centering
 \scriptsize
-\begin{tabularx}{\textwidth}{|c|X|c|c|c|c|p{2.1cm}|}
+\begin{tabularx}{\textwidth}{|c|X|c|c|c|c|p{2.4cm}|}
 \hline
-\rowcolor{grisclaro}\textbf{ID HU} & \textbf{Historia de Usuario (\textit{Como... Quiero... Para...})} & \textbf{Prioridad} & \textbf{Puntos} & \textbf{Sprint} & \textbf{Requisitos} & \textbf{Estado / Resp.} \\ \hline
-\textbf{HU-01} & \textbf{Como} estudiante motociclista, \textbf{quiero} escanear el código QR/barras de mi credencial al llegar a caseta, \textbf{para} identificarme rápidamente con mi boleta sin dictarla a mano. & Alta (\textit{Must}) & 3 & Sprint 1 & RF-01, RNF-01 & Terminado (Omar F.) \\ \hline
-\textbf{HU-02} & \textbf{Como} guardia de seguridad, \textbf{quiero} que la cámara capture y reconozca por OCR la matrícula de la motocicleta al entrar, \textbf{para} vincularla automáticamente con la boleta del alumno. & Alta (\textit{Must}) & 8 & Sprint 2 & RF-02, RF-03, RNF-02 & Terminado (Carlos F.) \\ \hline
-\textbf{HU-03} & \textbf{Como} guardia de seguridad, \textbf{quiero} que al salir una motocicleta el sistema compruebe que tiene entrada activa y que su matrícula coincide, \textbf{para} autorizar el paso seguro en menos de 2.5 s. & Alta (\textit{Must}) & 5 & Sprint 2 & RF-04, RN-01, RNF-01 & Terminado (Said F.) \\ \hline
-\textbf{HU-04} & \textbf{Como} guardia de seguridad, \textbf{quiero} recibir una alerta visual y sonora inmediata cuando una placa no coincida o no tenga entrada previa, \textbf{para} detener preventivamente el vehículo. & Alta (\textit{Must}) & 5 & Sprint 3 & RF-05, RN-01, RN-05 & Terminado (Hanna C.) \\ \hline
-\textbf{HU-05} & \textbf{Como} guardia de seguridad, \textbf{quiero} comparar en pantalla la foto actual con la de entrada y autorizar o denegar el paso en máximo 3 clics cuando falle el OCR, \textbf{para} resolver incidencias sin formar filas. & Alta (\textit{Must}) & 5 & Sprint 3 & RF-06, RN-02, RN-04, RNF-05 & Terminado (Omar F. / Hanna C.) \\ \hline
-\textbf{HU-06} & \textbf{Como} guardia de seguridad, \textbf{quiero} que el sistema siga registrando accesos localmente si se cae la red escolar y los sincronice después, \textbf{para} no detener la operación de la caseta. & Media (\textit{Should}) & 5 & Sprint 4 & RF-08, RNF-03, RNF-06 & Terminado (Carlos F.) \\ \hline
-\textbf{HU-07} & \textbf{Como} administrador, \textbf{quiero} consultar el historial por boleta, placa o fecha y corregir registros con justificación, \textbf{para} auditar incidentes y mantener limpia la base de datos. & Media (\textit{Should}) & 3 & Sprint 4 & RF-07, RN-03, RNF-04 & Terminado (Said F.) \\ \hline
+\rowcolor{grisclaro}\textbf{ID} & \textbf{Historia de Usuario (\textit{Como... Quiero... Para...})} & \textbf{Prioridad} & \textbf{Dif. (1--5)} & \textbf{Sprint} & \textbf{Requisitos} & \textbf{Avance / Resp.} \\ \hline
+\textbf{HU-01} & \textbf{Como} alumno en moto, \textbf{quiero} escanear el código de barras de mi credencial al llegar, \textbf{para} registrar mi boleta rápido sin tener que dictarla. & Alta (\textit{Must}) & 2 & Sprint 1 & RF-01, RNF-01 & Probado con lector real (Omar F.) \\ \hline
+\textbf{HU-02} & \textbf{Como} guardia, \textbf{quiero} que la cámara tome foto y lea la placa al entrar, \textbf{para} guardarla junto con la boleta del alumno sin anotarla a mano. & Alta (\textit{Must}) & 5 & Sprint 2 & RF-02, RF-03, RNF-02 & Diseñado / OCR simulado (Carlos F.) \\ \hline
+\textbf{HU-03} & \textbf{Como} guardia, \textbf{quiero} que al salir una moto el sistema revise que tenga entrada abierta y la misma placa, \textbf{para} dejarla pasar rápido y sin riesgo. & Alta (\textit{Must}) & 3 & Sprint 2 & RF-04, RN-01, RNF-01 & Probado con OCR simulado (Said F.) \\ \hline
+\textbf{HU-04} & \textbf{Como} guardia, \textbf{quiero} que suene una alerta y salga un aviso en pantalla si la placa no coincide o no hay entrada, \textbf{para} detener la moto antes de que salga. & Alta (\textit{Must}) & 3 & Sprint 3 & RF-05, RN-01, RN-05 & Probado en el programa (Hanna C.) \\ \hline
+\textbf{HU-05} & \textbf{Como} guardia, \textbf{quiero} ver juntas la foto de entrada y la de salida para dejar pasar o frenar la moto en máximo 3 clics si falla la lectura, \textbf{para} resolver el problema sin hacer fila. & Alta (\textit{Must}) & 4 & Sprint 3 & RF-06, RN-02, RN-04, RNF-05 & Boceto y flujo listos (Omar F. / Hanna C.) \\ \hline
+\textbf{HU-06} & \textbf{Como} guardia, \textbf{quiero} que el programa siga guardando los datos en la computadora si se cae la red y los suba después, \textbf{para} que la caseta nunca se detenga. & Media (\textit{Should}) & 4 & Sprint 4 & RF-08, RNF-03, RNF-06 & Guardado local listo (Carlos F.) \\ \hline
+\textbf{HU-07} & \textbf{Como} administrador, \textbf{quiero} buscar registros por boleta, placa o fecha y corregir errores anotando por qué, \textbf{para} revisar cualquier problema y tener los datos al día. & Media (\textit{Should}) & 2 & Sprint 4 & RF-07, RN-03, RNF-04 & Diseñado en SQLite (Said F.) \\ \hline
 \end{tabularx}
-\caption{Product Backlog priorizado y tablero de seguimiento por Sprint del proyecto RAVE.}
+\caption{Lista de pendientes ordenada (\textit{Product Backlog}) y avance por Sprint del sistema RAVE.}
 \end{table}
 
 % =========================================================================
@@ -411,7 +375,7 @@ El trabajo del equipo se gestiona mediante el siguiente \textbf{Product Backlog 
 \guia{El análisis ayuda a comprender el problema y describir qué debe hacer el sistema antes de decidir en detalle cómo se construirá.}
 
 \subsection{Modelo de ambiente}
-Siguiendo el enfoque \textbf{C4 Model} de Simon Brown (\textit{System Landscape Diagram}), el Modelo de Ambiente sitúa a \textbf{RAVE} dentro del ecosistema tecnológico y físico de la ESCOM-IPN, mostrando cómo coexiste con las credenciales institucionales emitidas por la DAE/SAES y la red local del plantel:
+Usando el \textbf{Modelo C4} de Simon Brown (\textit{System Landscape Diagram}), el Modelo de Ambiente ubica a \textbf{RAVE} dentro de ESCOM-IPN y muestra cómo convive con las credenciales que emite la escuela (DAE/SAES) y el equipo de la caseta:
 
 \begin{figure}[H]
 \centering
@@ -422,26 +386,26 @@ Siguiendo el enfoque \textbf{C4 Model} de Simon Brown (\textit{System Landscape 
     sistext/.style={rectangle, rounded corners=4pt, draw=gray!80!black, fill=grisclaro, thick, dashed, minimum width=3.4cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
     rel/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
 ]
-    \node[persona] (alumno) {Estudiante Motociclista\\{\normalfont\tiny [Persona - Comunidad ESCOM]}};
-    \node[persona, right=of alumno] (guardia) {Guardia de Seguridad\\{\normalfont\tiny [Persona - Vigilancia Caseta]}};
-    \node[persona, right=of guardia] (admin) {Administrador TI\\{\normalfont\tiny [Persona - UDI / Subdirección]}};
+    \node[persona] (alumno) {Alumno con Moto\\{\normalfont\tiny [Persona - ESCOM]}};
+    \node[persona, right=of alumno] (guardia) {Guardia de Seguridad\\{\normalfont\tiny [Persona - Caseta]}};
+    \node[persona, right=of guardia] (admin) {Administrador\\{\normalfont\tiny [Persona - ESCOM]}};
 
-    \node[sistpropio, below=1.4cm of guardia] (rave) {Sistema RAVE\\{\normalfont\tiny [Sistema de Software en estudio]}\\Control de acceso de motocicletas};
+    \node[sistpropio, below=1.4cm of guardia] (rave) {Sistema RAVE\\{\normalfont\tiny [Programa principal]}\\Control de acceso de motos};
 
-    \node[sistext, left=of rave] (credencial) {Sistema de Credencialización\\DAE / SAES IPN\\{\normalfont\tiny [Emisor externo de QR/Boleta]}};
-    \node[sistext, right=of rave] (perifericos) {Infraestructura de Caseta\\Lector Óptico + Cámara HD\\{\normalfont\tiny [Dispositivos de captura]}};
+    \node[sistext, left=of rave] (credencial) {Credencialización\\DAE / SAES IPN\\{\normalfont\tiny [Emite credencial con barras]}};
+    \node[sistext, right=of rave] (perifericos) {Equipo de Caseta\\Lector de Barras + Cámara HD\\{\normalfont\tiny [Dispositivos de captura]}};
 
-    \draw[rel] (credencial) -- node[left, font=\tiny]{Emite credencial con QR} (alumno);
-    \draw[rel] (alumno) -- node[above, sloped, font=\tiny]{Presenta credencial y moto} (perifericos);
-    \draw[rel] (perifericos) -- node[above, font=\tiny]{Flujo QR + Imagen} (rave);
-    \draw[rel, <->] (guardia) -- node[right, font=\tiny]{Supervisa y resuelve alertas} (rave);
-    \draw[rel, <->] (admin) -- node[below, sloped, font=\tiny]{Audita y administra} (rave);
+    \draw[rel] (credencial) -- node[left, font=\tiny]{Emite credencial} (alumno);
+    \draw[rel] (alumno) -- node[above, sloped, font=\tiny]{Pasa credencial y moto} (perifericos);
+    \draw[rel] (perifericos) -- node[above, font=\tiny]{Barras + Foto} (rave);
+    \draw[rel, <->] (guardia) -- node[right, font=\tiny]{Vigila y resuelve alertas} (rave);
+    \draw[rel, <->] (admin) -- node[below, sloped, font=\tiny]{Revisa y corrige datos} (rave);
 \end{tikzpicture}
-\caption{Diagrama de Panorama del Sistema (\textit{System Landscape Diagram} --- C4 Model) en el entorno de ESCOM.}
+\caption{Diagrama de Panorama del Sistema (\textit{System Landscape Diagram} --- Modelo C4) en ESCOM.}
 \end{figure}
 
 \subsection{Modelo de contexto}
-De acuerdo con el Nivel 1 del \textbf{Modelo C4 (\textit{System Context Diagram})}, se delimita el alcance formal de \textbf{RAVE}. Todo lo que se encuentra dentro de la caja central corresponde a las responsabilidades automatizadas por el software, mientras que los actores y periféricos externos intercambian eventos e información bien definidos a través de sus fronteras:
+Siguiendo el Nivel 1 del \textbf{Modelo C4 (\textit{System Context Diagram})}, aquí se marca qué hace \textbf{RAVE} por dentro y qué datos intercambia con las personas y dispositivos que están fuera del programa:
 
 \begin{figure}[H]
 \centering
@@ -452,23 +416,23 @@ De acuerdo con el Nivel 1 del \textbf{Modelo C4 (\textit{System Context Diagram}
     c4dev/.style={rectangle, rounded corners=2pt, draw=black!70, fill=grisclaro, thick, minimum width=3.3cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
     c4arrow/.style={-{Stealth[length=2.3mm]}, thick, draw=black!80}
 ]
-    \node[c4sist] (rave) {SISTEMA RAVE\\{\normalfont\scriptsize [Software System]}\\Registra entradas/salidas, ejecuta OCR,\\valida coincidencia y gestiona alertas};
+    \node[c4sist] (rave) {SISTEMA RAVE\\{\normalfont\scriptsize [Sistema de Software]}\\Guarda entradas/salidas, lee placas (OCR),\\revisa coincidencias y lanza alertas};
 
-    \node[c4actor, above left=0.7cm and 1.8cm of rave] (est) {Estudiante\\{\normalfont\tiny [Actor Primario]}};
+    \node[c4actor, above left=0.7cm and 1.8cm of rave] (est) {Alumno\\{\normalfont\tiny [Actor Primario]}};
     \node[c4actor, above right=0.7cm and 1.8cm of rave] (gua) {Guardia de Seguridad\\{\normalfont\tiny [Actor Primario]}};
     \node[c4actor, below right=0.7cm and 1.8cm of rave] (adm) {Administrador\\{\normalfont\tiny [Actor Primario]}};
-    \node[c4dev, below left=0.7cm and 1.8cm of rave] (hw) {Lector QR y Cámara HD\\{\normalfont\tiny [Actores Secundarios / Hardware]}};
+    \node[c4dev, below left=0.7cm and 1.8cm of rave] (hw) {Lector de Barras y Cámara HD\\{\normalfont\tiny [Actores Secundarios / Equipo]}};
 
-    \draw[c4arrow] (est) -- node[above, sloped, font=\tiny]{Solicita acceso (entrada/salida)} (rave);
-    \draw[c4arrow] (hw) -- node[below, sloped, font=\tiny]{Envía cadena de boleta y fotograma} (rave);
-    \draw[c4arrow, <->] (rave) -- node[above, sloped, font=\tiny]{Muestra alertas / Recibe resolución} (gua);
-    \draw[c4arrow, <->] (rave) -- node[below, sloped, font=\tiny]{Reportes y corrección auditada} (adm);
+    \draw[c4arrow] (est) -- node[above, sloped, font=\tiny]{Pide entrada o salida} (rave);
+    \draw[c4arrow] (hw) -- node[below, sloped, font=\tiny]{Manda boleta y foto de moto} (rave);
+    \draw[c4arrow, <->] (rave) -- node[above, sloped, font=\tiny]{Muestra alertas / Recibe decisión} (gua);
+    \draw[c4arrow, <->] (rave) -- node[below, sloped, font=\tiny]{Historial y correcciones} (adm);
 \end{tikzpicture}
 \caption{Diagrama de Contexto del Sistema (C4 Nivel 1) para RAVE.}
 \end{figure}
 
 \subsection{Características de alto nivel del sistema}
-Para comunicar las capacidades principales del sistema desde el paradigma Orientado a Objetos, se presenta el \textbf{Diagrama General de Casos de Uso (DCU) en UML}, mostrando el límite del sistema, los actores primarios a la izquierda, los actores secundarios de hardware a la derecha y las relaciones \texttt{<<include>>} y \texttt{<<extend>>}:
+Para mostrar las funciones principales del sistema desde el enfoque Orientado a Objetos, presentamos el \textbf{Diagrama General de Casos de Uso (DCU) en UML}, con el límite del sistema, los actores primarios a la izquierda, el equipo externo (actores secundarios) a la derecha y las relaciones \texttt{<<include>>} y \texttt{<<extend>>}:
 
 \begin{figure}[H]
 \centering
@@ -480,26 +444,26 @@ Para comunicar las capacidades principales del sistema desde el paradigma Orient
     dep/.style={-{Stealth[length=2.2mm]}, dashed, thick, draw=ipnguinda}
 ]
     % Casos de uso principales (columna izquierda dentro de la frontera)
-    \node[uc] (cu1) at (0, 3.0) {CU-01 Registrar entrada\\de motocicleta};
-    \node[uc] (cu2) at (0, 1.4) {CU-02 Registrar y validar\\salida de motocicleta};
-    \node[uc] (cu3) at (0, -0.4) {CU-03 Atender y resolver\\alerta manualmente};
+    \node[uc] (cu1) at (0, 3.0) {CU-01 Registrar entrada\\de moto};
+    \node[uc] (cu2) at (0, 1.4) {CU-02 Registrar y revisar\\salida de moto};
+    \node[uc] (cu3) at (0, -0.4) {CU-03 Atender y resolver\\alerta a mano};
     \node[uc] (cu4) at (0, -2.0) {CU-04 Consultar y corregir\\registros de acceso};
 
     % Casos incluidos y extendidos (columna derecha dentro de la frontera)
-    \node[ucsec] (cu5) at (4.8, 3.2) {CU-05 Decodificar\\credencial QR/Barras};
-    \node[ucsec] (cu6) at (4.8, 1.8) {CU-06 Reconocer\\matrícula por OCR};
-    \node[ucsec] (cu7) at (4.8, 0.2) {CU-07 Emitir alerta\\visual y sonora};
+    \node[ucsec] (cu5) at (4.8, 3.2) {CU-05 Leer credencial\\(código de barras)};
+    \node[ucsec] (cu6) at (4.8, 1.8) {CU-06 Leer placa\\en foto (OCR)};
+    \node[ucsec] (cu7) at (4.8, 0.2) {CU-07 Mandar alerta\\visual y sonora};
 
     % Rectángulo de Frontera del Sistema
     \node[draw=ipnguinda, very thick, rounded corners=5pt, fit=(cu1) (cu4) (cu5) (cu7), inner sep=0.45cm, label={[font=\footnotesize\bfseries, text=ipnguinda]above:Frontera del Sistema RAVE (ESCOM-IPN)}] (frontera) {};
 
     % Actores Primarios (Izquierda)
-    \node[actorbox] (est) at (-4.3, 2.2) {<<actor>>\\Estudiante};
+    \node[actorbox] (est) at (-4.3, 2.2) {<<actor>>\\Alumno};
     \node[actorbox] (gua) at (-4.3, 0.1) {<<actor>>\\Guardia Seguridad};
     \node[actorbox] (adm) at (-4.3, -2.0) {<<actor>>\\Administrador};
 
     % Actores Secundarios (Derecha)
-    \node[actorbox] (lec) at (8.7, 3.2) {<<actor>>\\Lector QR/Barras};
+    \node[actorbox] (lec) at (8.7, 3.2) {<<actor>>\\Lector de Barras};
     \node[actorbox] (cam) at (8.7, 1.8) {<<actor>>\\Cámara HD};
 
     % Asociaciones con actores primarios
@@ -529,49 +493,49 @@ Para comunicar las capacidades principales del sistema desde el paradigma Orient
 \end{figure}
 
 \subsection{Modelo CRC}
-Siguiendo la técnica de \textbf{Tarjetas CRC (Clase--Responsabilidad--Colaborador)} de Kent Beck, Ward Cunningham y Scott Ambler (\textit{Agile Modeling}), se identifican las clases conceptuales y de análisis, sus responsabilidades de \textit{saber} y \textit{hacer} y sus colaboradores directos:
+Usando la técnica de \textbf{Tarjetas CRC (Clase--Responsabilidad--Colaborador)} de Kent Beck, Ward Cunningham y Scott Ambler (\textit{Agile Modeling}), definimos las clases principales del problema, qué deben saber o hacer y con qué otras clases trabajan:
 
 \begin{table}[H]
 \centering
 \scriptsize
 \begin{tabularx}{\textwidth}{|p{3.1cm}|X|p{3.6cm}|}
 \hline
-\rowcolor{ipnguinda!15}\textbf{Clase Candidata} & \textbf{Responsabilidades (Conocer y Hacer)} & \textbf{Colaboradores Directos} \\ \hline
-\textbf{Estudiante}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Conocer su número de boleta, nombre completo y estado de vigencia escolar.
-    \item Conocer las motocicletas asociadas a sus registros de acceso.
-    \item Solicitar registro de entrada o salida presentando su credencial.
-\end{itemize} & \texttt{Motocicleta}\newline \texttt{RegistroAcceso}\newline \texttt{CredencialQR} \\ \hline
-\textbf{Motocicleta}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Conocer su matrícula alfanumérica normalizada, marca, modelo y color.
-    \item Validar si su matrícula coincide con la cadena extraída por el OCR.
+\rowcolor{ipnguinda!15}\textbf{Clase Candidata} & \textbf{Responsabilidades (Saber y Hacer)} & \textbf{Colaboradores Directos} \\ \hline
+\textbf{Alumno}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item Saber su boleta, nombre completo y si sigue inscrito en la escuela.
+    \item Saber qué motos están ligadas a sus registros de acceso.
+    \item Pedir el registro de entrada o salida pasando su credencial.
+\end{itemize} & \texttt{Moto}\newline \texttt{RegistroAcceso}\newline \texttt{CredencialBarras} \\ \hline
+\textbf{Moto}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item Saber su placa limpia (sin guiones ni espacios), marca, modelo y color.
+    \item Revisar si su placa coincide con el texto que sacó el OCR.
 \end{itemize} & \texttt{RegistroAcceso}\newline \texttt{ReconocedorOCR} \\ \hline
 \textbf{RegistroAcceso}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Conocer su ID, boleta, matrícula capturada, tipo de evento (\texttt{ENTRADA}/\texttt{SALIDA}), fecha/hora, ruta de foto, confianza OCR y estado.
-    \item Registrar la resolución manual del guardia cuando existió una alerta.
-\end{itemize} & \texttt{Estudiante}\newline \texttt{Motocicleta}\newline \texttt{IncidenciaAlerta}\newline \texttt{GuardiaSeguridad} \\ \hline
+    \item Saber su ID, boleta, placa leída, tipo de paso (\texttt{ENTRADA}/\texttt{SALIDA}), fecha/hora, ruta de la foto, confianza del OCR y estado.
+    \item Guardar la decisión manual del guardia cuando saltó una alerta.
+\end{itemize} & \texttt{Alumno}\newline \texttt{Moto}\newline \texttt{IncidenciaAlerta}\newline \texttt{GuardiaSeguridad} \\ \hline
 \textbf{IncidenciaAlerta}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Conocer el tipo de anomalía (\texttt{DISCREPANCIA\_MATRICULA}, \texttt{SALIDA\_SIN\_ENTRADA}, \texttt{BAJA\_CONFIANZA\_OCR}), su nivel de severidad y marca temporal.
-    \item Mantener el motivo de autorización o rechazo dictado por el guardia.
+    \item Saber qué problema ocurrió (\texttt{DISCREPANCIA\_PLACA}, \texttt{SALIDA\_SIN\_ENTRADA}, \texttt{BAJA\_CONFIANZA\_OCR}), qué tan grave es y a qué hora pasó.
+    \item Guardar el motivo que escribió o eligió el guardia al autorizar o negar el paso.
 \end{itemize} & \texttt{RegistroAcceso}\newline \texttt{GuardiaSeguridad} \\ \hline
 \textbf{ValidadorAcceso}\newline \textit{(Control / Coordinador)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Coordinar la lectura de boleta y el disparo de captura OCR.
-    \item Buscar la última entrada activa de la boleta y verificar las reglas \texttt{RN-01} a \texttt{RN-05}.
-    \item Disparar la creación de una \texttt{IncidenciaAlerta} si hay discrepancia o baja confianza.
+    \item Coordinar la lectura de la boleta y el envío de la foto al OCR.
+    \item Buscar la última entrada abierta de la boleta y revisar las reglas \texttt{RN-01} a \texttt{RN-05}.
+    \item Crear una \texttt{IncidenciaAlerta} si la placa no coincide o la lectura tiene poca confianza.
 \end{itemize} & \texttt{RegistroAcceso}\newline \texttt{ReconocedorOCR}\newline \texttt{IncidenciaAlerta}\newline \texttt{RepositorioRegistros} \\ \hline
 \textbf{ReconocedorOCR}\newline \textit{(Servicio de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Recibir el fotograma de la cámara, localizar la región de la placa y extraer la cadena de caracteres junto con su nivel de confianza ($0.0$--$1.0$).
-\end{itemize} & \texttt{ValidadorAcceso}\newline \texttt{Motocicleta} \\ \hline
-\textbf{GuardiaSeguridad}\newline \textit{(Entidad / Rol Operador)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Conocer su identificador de empleado, nombre y turno asignado.
-    \item Inspeccionar la evidencia fotográfica de una alerta y emitir un veredicto manual.
+    \item Recibir la foto de la cámara, ubicar la placa y sacar las letras y números junto con su nivel de confianza ($0.0$--$1.0$).
+\end{itemize} & \texttt{ValidadorAcceso}\newline \texttt{Moto} \\ \hline
+\textbf{GuardiaSeguridad}\newline \textit{(Entidad / Operador)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item Saber su número de empleado, nombre y turno.
+    \item Ver la foto de una alerta y decidir si deja pasar o frena la moto.
 \end{itemize} & \texttt{IncidenciaAlerta}\newline \texttt{RegistroAcceso} \\ \hline
 \end{tabularx}
-\caption{Modelo de Tarjetas CRC (Clase--Responsabilidad--Colaborador) del dominio de RAVE.}
+\caption{Modelo de Tarjetas CRC (Clase--Responsabilidad--Colaborador) de RAVE.}
 \end{table}
 
 \subsection{Modelo de Dominio}
-El Modelo de Dominio representa mediante un Diagrama de Clases UML las entidades conceptuales del problema en ESCOM, sus atributos de negocio y sus relaciones estructurales con multiplicidades:
+El Modelo de Dominio muestra en un Diagrama de Clases UML los conceptos clave del problema en ESCOM, sus datos principales y cómo se relacionan entre sí (con sus multiplicidades):
 
 \begin{figure}[H]
 \centering
@@ -579,8 +543,8 @@ El Modelo de Dominio representa mediante un Diagrama de Clases UML las entidades
     clase/.style={rectangle split, rectangle split parts=2, draw=escomazul, fill=white, thick, text width=4.1cm, font=\scriptsize, align=left},
     asoc/.style={thick, draw=black!80}
 ]
-    \node[clase] (estudiante) at (0, 3.2) {
-        \centering\textbf{Estudiante}
+    \node[clase] (alumno) at (0, 3.2) {
+        \centering\textbf{Alumno}
         \nodepart{second}
         boleta : Cadena (10 dígitos)\\
         nombreCompleto : Cadena\\
@@ -589,9 +553,9 @@ El Modelo de Dominio representa mediante un Diagrama de Clases UML las entidades
     };
 
     \node[clase] (moto) at (6.2, 3.2) {
-        \centering\textbf{Motocicleta}
+        \centering\textbf{Moto}
         \nodepart{second}
-        matricula : Cadena\\
+        placa : Cadena\\
         marca : Cadena\\
         color : Cadena
     };
@@ -602,7 +566,7 @@ El Modelo de Dominio representa mediante un Diagrama de Clases UML las entidades
         idRegistro : Entero\\
         tipoEvento : TipoEvento\\
         fechaHora : FechaHora\\
-        matriculaDetectada : Cadena\\
+        placaDetectada : Cadena\\
         confianzaOCR : Decimal\\
         rutaFotografia : Cadena\\
         estadoValidacion : EstadoMovimiento
@@ -635,69 +599,69 @@ El Modelo de Dominio representa mediante un Diagrama de Clases UML las entidades
     };
 
     % Relaciones con multiplicidades
-    \draw[asoc] (estudiante.south) -- node[left, pos=0.2, font=\tiny]{1} node[left, pos=0.85, font=\tiny]{0..*} node[left, midway, font=\tiny]{protagoniza} (registro.north west);
-    \draw[asoc] (moto.south) -- node[right, pos=0.2, font=\tiny]{1} node[right, pos=0.85, font=\tiny]{0..*} node[right, midway, font=\tiny]{involucra a} (registro.north east);
-    \draw[asoc] (estudiante.east) -- node[above, pos=0.12, font=\tiny]{1} node[above, pos=0.88, font=\tiny]{1..*} node[above, midway, font=\tiny]{conduce} (moto.west);
+    \draw[asoc] (alumno.south) -- node[left, pos=0.2, font=\tiny]{1} node[left, pos=0.85, font=\tiny]{0..*} node[left, midway, font=\tiny]{realiza} (registro.north west);
+    \draw[asoc] (moto.south) -- node[right, pos=0.2, font=\tiny]{1} node[right, pos=0.85, font=\tiny]{0..*} node[right, midway, font=\tiny]{participa en} (registro.north east);
+    \draw[asoc] (alumno.east) -- node[above, pos=0.12, font=\tiny]{1} node[above, pos=0.88, font=\tiny]{1..*} node[above, midway, font=\tiny]{maneja} (moto.west);
 
     % Composición RegistroAcceso *-- 0..1 IncidenciaAlerta
     \draw[asoc, {Diamond[length=3mm, width=2mm, fill=black]}-] (registro.south) -- node[left, pos=0.18, font=\tiny]{1} node[left, pos=0.85, font=\tiny]{0..1} node[right, midway, font=\tiny]{genera} (alerta.north);
 
     \draw[asoc] (guardia.west) -- node[above, pos=0.15, font=\tiny]{0..1} node[above, pos=0.85, font=\tiny]{0..*} node[above, midway, font=\tiny]{resuelve} (alerta.east);
-    \draw[asoc] (admin.east) -- node[above, pos=0.15, font=\tiny]{0..1} node[above, pos=0.85, font=\tiny]{0..*} node[above, midway, font=\tiny]{audita/corrige} (registro.west);
+    \draw[asoc] (admin.east) -- node[above, pos=0.15, font=\tiny]{0..1} node[above, pos=0.85, font=\tiny]{0..*} node[above, midway, font=\tiny]{revisa/corrige} (registro.west);
 \end{tikzpicture}
 \caption{Diagrama de Clases UML del Modelo de Dominio de RAVE.}
 \end{figure}
 
 \subsection{Diccionario de datos}
-Siguiendo el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{Software Requirements}, Cap. 13, Fig. 13-4):
+Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{Software Requirements}, Cap. 13, Fig. 13-4):
 
 \begin{table}[H]
 \centering
 \scriptsize
 \begin{tabularx}{\textwidth}{|p{2.9cm}|p{2.1cm}|p{2.3cm}|X|}
 \hline
-\rowcolor{grisclaro}\textbf{Elemento de Dato} & \textbf{Tipo y Longitud} & \textbf{Valores / Formato} & \textbf{Significado, Restricciones y Origen} \\ \hline
-\texttt{id\_registro} & Entero largo (\texttt{INTEGER PK}) & $1 \dots 99999999$ (Autoincremental) & Identificador único primario de cada movimiento vehicular. Generado automáticamente por el SGBD. \\ \hline
-\texttt{boleta} & Cadena (\texttt{VARCHAR(10)}) & Expresión regular: \texttt{\^{}(\textbackslash d\{10\}|PE\textbackslash d\{8\})\$} & Número de boleta institucional del estudiante en ESCOM. No nulo. Origen: decodificación del código QR/barras (\texttt{RF-01}). \\ \hline
-\texttt{matricula} & Cadena (\texttt{VARCHAR(10)}) & Alfanumérico en mayúsculas sin guiones (ej. \texttt{M78KLP}) & Placa de circulación de la motocicleta. No nulo. Origen: motor OCR (\texttt{RF-02}) o corrección manual del guardia (\texttt{RF-06}). \\ \hline
-\texttt{tipo\_evento} & Enumeración (\texttt{VARCHAR(10)}) & \texttt{'ENTRADA'} $\mid$ \texttt{'SALIDA'} & Dirección del movimiento vehicular en la caseta. Determinado por el carril o selector de evento activo (\texttt{RF-03}). \\ \hline
-\texttt{fecha\_hora} & Fecha y Hora (\texttt{TIMESTAMP}) & ISO-8601 (\texttt{YYYY-MM-DDTHH:MM:SS}) & Sello temporal exacto en que se procesó el movimiento. Inmutable por regla \texttt{RN-03}. Origen: reloj del sistema. \\ \hline
-\texttt{confianza\_ocr} & Decimal (\texttt{REAL}) & Rango $[0.00, 1.00]$ & Probabilidad de certeza reportada por la red neuronal de OCR. Si $< 0.90$, dispara alerta por regla \texttt{RN-04}. \\ \hline
-\texttt{estado} & Enumeración (\texttt{VARCHAR(20)}) & \texttt{'AUTORIZADO\_AUTO'}, \texttt{'EN\_ALERTA'}, \texttt{'AUTORIZADO\_MANUAL'}, \texttt{'DENEGADO\_MANUAL'} & Estado del ciclo de vida del movimiento tras aplicar las reglas de validación o la revisión humana del guardia. \\ \hline
-\texttt{tipo\_alerta} & Enumeración (\texttt{VARCHAR(25)}) & \texttt{'NINGUNA'}, \texttt{'BAJA\_CONFIANZA\_OCR'}, \texttt{'SALIDA\_SIN\_ENTRADA'}, \texttt{'DISCREPANCIA\_MATRICULA'}, \texttt{'ENTRADA\_DUPLICADA'} & Causa específica que originó una alerta en el movimiento (\texttt{RF-05}). Valor por defecto: \texttt{'NINGUNA'}. \\ \hline
-\texttt{ruta\_fotografia} & Cadena (\texttt{VARCHAR(255)}) & Ruta relativa/URI (\texttt{capturas/YYYYMMDD/...}) & Ubicación del archivo de imagen (\texttt{.jpg}) capturado como evidencia visual del evento (\texttt{RF-02}). \\ \hline
-\texttt{id\_guardia\_resolucion} & Cadena (\texttt{VARCHAR(20)}) & Opcional (\texttt{NULL} si fue automático) & Identificador del guardia en turno que autorizó o denegó manualmente una incidencia (\texttt{RF-06}, \texttt{RN-02}). \\ \hline
-\texttt{motivo\_resolucion} & Cadena (\texttt{VARCHAR(200)}) & Texto descriptivo o catálogo predefinido & Justificación registrada por el guardia al resolver una alerta (ej. \textit{``Placa con lodo, verificada con tarjeta de circulación''}). \\ \hline
-\texttt{sincronizado} & Booleano (\texttt{INTEGER 0/1}) & \texttt{1} (Sincronizado) $\mid$ \texttt{0} (Pendiente local) & Bandera de control para el modo tolerante a fallos (\texttt{RNF-06}). Indica si el registro ya fue replicado al servidor central. \\ \hline
+\rowcolor{grisclaro}\textbf{Dato} & \textbf{Tipo y Tamaño} & \textbf{Valores / Formato} & \textbf{Qué guarda, reglas y de dónde sale} \\ \hline
+\texttt{id\_registro} & Entero (\texttt{INTEGER PK}) & $1 \dots 99999999$ (Autoincremental) & Número único para identificar cada entrada o salida. Lo genera la base de datos en automático. \\ \hline
+\texttt{boleta} & Texto (\texttt{VARCHAR(10)}) & Formato: \texttt{\^{}(\textbackslash d\{10\}|PE\textbackslash d\{8\})\$} & Boleta del alumno de ESCOM. No puede ir vacía. Sale de leer el código de barras (\texttt{RF-01}). \\ \hline
+\texttt{placa} & Texto (\texttt{VARCHAR(10)}) & Letras y números en mayúsculas sin guiones (ej. \texttt{M78KLP}) & Placa de la moto. No puede ir vacía. Sale del OCR (\texttt{RF-02}) o la corrige el guardia a mano (\texttt{RF-06}). \\ \hline
+\texttt{tipo\_evento} & Lista fija (\texttt{VARCHAR(10)}) & \texttt{'ENTRADA'} $\mid$ \texttt{'SALIDA'} & Indica si la moto está entrando o saliendo de la caseta (\texttt{RF-03}). \\ \hline
+\texttt{fecha\_hora} & Fecha y Hora (\texttt{TIMESTAMP}) & ISO-8601 (\texttt{YYYY-MM-DDTHH:MM:SS}) & Fecha y hora exacta del paso. El guardia no puede cambiarla (\texttt{RN-03}). Sale del reloj del sistema. \\ \hline
+\texttt{confianza\_ocr} & Decimal (\texttt{REAL}) & Rango $[0.00, 1.00]$ & Qué tan seguro estuvo el OCR al leer la placa. Si baja de $0.90$, lanza alerta (\texttt{RN-04}). \\ \hline
+\texttt{estado} & Lista fija (\texttt{VARCHAR(20)}) & \texttt{'AUTORIZADO\_AUTO'}, \texttt{'EN\_ALERTA'}, \texttt{'AUTORIZADO\_MANUAL'}, \texttt{'DENEGADO\_MANUAL'} & Resultado final del acceso después de aplicar las reglas automáticas o la decisión del guardia. \\ \hline
+\texttt{tipo\_alerta} & Lista fija (\texttt{VARCHAR(25)}) & \texttt{'NINGUNA'}, \texttt{'BAJA\_CONFIANZA\_OCR'}, \texttt{'SALIDA\_SIN\_ENTRADA'}, \texttt{'DISCREPANCIA\_PLACA'}, \texttt{'ENTRADA\_DUPLICADA'} & Razón exacta por la que saltó una alerta (\texttt{RF-05}). Por defecto vale \texttt{'NINGUNA'}. \\ \hline
+\texttt{ruta\_fotografia} & Texto (\texttt{VARCHAR(255)}) & Ruta de archivo (\texttt{capturas/YYYYMMDD/...}) & Carpeta y nombre de la foto (\texttt{.jpg}) guardada como evidencia del paso (\texttt{RF-02}). \\ \hline
+\texttt{id\_guardia\_resolucion} & Texto (\texttt{VARCHAR(20)}) & Opcional (\texttt{NULL} si pasó en automático) & Identificador del guardia que autorizó o negó el paso a mano tras una alerta (\texttt{RF-06}, \texttt{RN-02}). \\ \hline
+\texttt{motivo\_resolucion} & Texto (\texttt{VARCHAR(200)}) & Texto libre o lista de motivos & Explicación que anota el guardia al cerrar una alerta (ej. \textit{``Placa con lodo, se revisó tarjeta de circulación''}). \\ \hline
+\texttt{sincronizado} & Booleano (\texttt{INTEGER 0/1}) & \texttt{1} (Subido) $\mid$ \texttt{0} (Pendiente local) & Marca para el modo sin red (\texttt{RNF-06}): indica si el registro ya se subió al servidor central. \\ \hline
 \end{tabularx}
 \caption{Diccionario de Datos principal del sistema RAVE.}
 \end{table}
 
 \subsection{Especificación de requerimientos}
-Conforme a las indicaciones del curso (\textit{Especificación de Requerimientos: Spec text de CU + slices como HU + Pruebas de Aceptación + diseño de GUI + diseño de datos}), se documentan en extenso los casos de uso medulares de RAVE:
+Siguiendo lo que pide el curso (\textit{Casos de uso detallados + historias de usuario + pruebas de aceptación + boceto de pantalla + datos}), detallamos los dos casos de uso centrales de RAVE:
 
 \begin{table}[H]
 \centering
 \scriptsize
 \begin{tabularx}{\textwidth}{|p{3.2cm}|X|}
 \hline
-\rowcolor{ipnguinda!15}\textbf{ID y Nombre del CU} & \textbf{CU-01: Registrar entrada de motocicleta} \\ \hline
-\textbf{Actores} & \textbf{Primarios:} Estudiante, Guardia de Seguridad. \quad \textbf{Secundarios:} Lector QR/Barras, Cámara HD. \\ \hline
-\textbf{Requerimientos y HU} & \texttt{RF-01}, \texttt{RF-02}, \texttt{RF-03}, \texttt{RF-05}, \texttt{RNF-01}, \texttt{RNF-02} $\mid$ \textbf{Slices:} \texttt{HU-01}, \texttt{HU-02}. \\ \hline
-\textbf{Precondiciones} & 1. La estación de caseta tiene sesión activa de un Guardia de Seguridad.\newline 2. El Lector QR y la Cámara HD están encendidos y conectados. \\ \hline
-\textbf{Postcondiciones (Éxito)} & Se almacena un nuevo \texttt{RegistroAcceso} de tipo \texttt{ENTRADA} con la boleta, matrícula, fotografía y marca temporal, mostrando luz verde de acceso en pantalla. \\ \hline
-\textbf{Flujo Principal de Eventos (\textit{Camino Feliz})} & \textbf{1. [Estudiante]} Presenta su credencial institucional frente al lector óptico del carril de entrada.\newline
-\textbf{2. [Sistema --- include CU-05]} Decodifica el código QR/barras y valida que la cadena corresponda a una boleta de 10 dígitos (\texttt{boleta}).\newline
-\textbf{3. [Sistema --- include CU-06]} Envía pulso a la Cámara HD, captura el fotograma de la motocicleta y ejecuta el motor OCR obteniendo la \texttt{matricula} y \texttt{confianza\_ocr} $\ge 0.90$.\newline
-\textbf{4. [Sistema]} Verifica en la base de datos que la boleta no tenga ya una \texttt{ENTRADA} abierta sin salida (\texttt{RN-05}).\newline
-\textbf{5. [Sistema]} Guarda el registro con \texttt{tipo\_evento = 'ENTRADA'} y \texttt{estado = 'AUTORIZADO\_AUTO'}, y despliega en la GUI el aviso verde \textit{``ENTRADA AUTORIZADA''} en menos de 2.5 segundos. \\ \hline
-\textbf{Flujos Alternativos y Excepciones} & \textbf{2a. Código QR ilegible o formato inválido:} El sistema muestra aviso \textit{``Credencial no reconocida, intente de nuevo''} y solicita reescaneo (\texttt{PA-06}).\newline
-\textbf{3a. [Extend CU-07] Confianza OCR $< 0.90$ o placa no detectada (\texttt{RN-04}):} El sistema guarda el registro en estado \texttt{EN\_ALERTA} con \texttt{BAJA\_CONFIANZA\_OCR}, emite alerta sonora/visual e invoca \texttt{CU-03} para validación manual del guardia (\texttt{PA-04}).\newline
-\textbf{4a. [Extend CU-07] Entrada duplicada sin salida previa (\texttt{RN-05}):} El sistema marca \texttt{ENTRADA\_DUPLICADA} y solicita revisión del guardia (\texttt{CU-03}). \\ \hline
-\textbf{Pruebas de Aceptación Asociadas} & \textbf{PA-01 (Escenario exitoso):} \textit{Dado} un alumno con boleta \texttt{2023630145} sin entrada activa y moto con placa \texttt{M78-KLP} (confianza OCR $0.96$), \textit{Cuando} escanea su credencial en entrada, \textit{Entonces} RAVE registra \texttt{AUTORIZADO\_AUTO} con placa \texttt{M78KLP} en $< 2.5\text{ s}$.\newline
-\textbf{PA-04 (Baja confianza OCR):} \textit{Dada} una placa salpicada de lodo con confianza OCR $0.72$, \textit{Cuando} se procesa la entrada, \textit{Entonces} RAVE activa estado \texttt{EN\_ALERTA} (\texttt{BAJA\_CONFIANZA\_OCR}) y abre el modal de resolución manual. \\ \hline
+\rowcolor{ipnguinda!15}\textbf{ID y Nombre del CU} & \textbf{CU-01: Registrar entrada de moto} \\ \hline
+\textbf{Actores} & \textbf{Primarios:} Alumno, Guardia de Seguridad. \quad \textbf{Secundarios:} Lector de Barras, Cámara HD. \\ \hline
+\textbf{Requerimientos y HU} & \texttt{RF-01}, \texttt{RF-02}, \texttt{RF-03}, \texttt{RF-05}, \texttt{RNF-01}, \texttt{RNF-02} $\mid$ \textbf{Historias:} \texttt{HU-01}, \texttt{HU-02}. \\ \hline
+\textbf{Precondiciones} & 1. Un Guardia de Seguridad ya inició sesión en la computadora de la caseta.\newline 2. El lector de código de barras y la cámara HD están encendidos y conectados. \\ \hline
+\textbf{Postcondiciones (Éxito)} & Se guarda un nuevo \texttt{RegistroAcceso} de tipo \texttt{ENTRADA} con boleta, placa, foto y hora, y se muestra un aviso verde de paso en pantalla. \\ \hline
+\textbf{Flujo Principal (\textit{Camino Feliz})} & \textbf{1. [Alumno]} Pasa su credencial por el lector de código de barras en el carril de entrada.\newline
+\textbf{2. [Sistema --- include CU-05]} Lee el código de barras y revisa que tenga el formato de una boleta de 10 dígitos (\texttt{boleta}).\newline
+\textbf{3. [Sistema --- include CU-06]} Pide una foto a la cámara HD y corre el OCR para sacar la placa (\texttt{placa}) con confianza $\ge 0.90$.\newline
+\textbf{4. [Sistema]} Revisa en la base de datos que esa boleta no tenga ya una \texttt{ENTRADA} abierta sin salida (\texttt{RN-05}).\newline
+\textbf{5. [Sistema]} Guarda el registro como \texttt{ENTRADA} y \texttt{AUTORIZADO\_AUTO}, y muestra el aviso verde \textit{``ENTRADA AUTORIZADA''} en menos de 2.5 segundos. \\ \hline
+\textbf{Flujos Alternos y Errores} & \textbf{2a. Código ilegible o formato incorrecto:} El sistema avisa \textit{``Credencial no reconocida, intente de nuevo''} y pide volver a pasarla (\texttt{PA-06}).\newline
+\textbf{3a. [Extend CU-07] Confianza OCR $< 0.90$ o sin placa (\texttt{RN-04}):} El sistema guarda el registro como \texttt{EN\_ALERTA} (\texttt{BAJA\_CONFIANZA\_OCR}), lanza alerta con sonido y aviso en pantalla y llama a \texttt{CU-03} para que revise el guardia (\texttt{PA-04}).\newline
+\textbf{4a. [Extend CU-07] Doble entrada sin salida previa (\texttt{RN-05}):} El sistema marca \texttt{ENTRADA\_DUPLICADA} y pide revisión del guardia (\texttt{CU-03}). \\ \hline
+\textbf{Pruebas de Aceptación} & \textbf{PA-01 (Caso normal):} \textit{Dado} un alumno con boleta \texttt{2023630145} sin entrada abierta y moto con placa \texttt{M78-KLP} (confianza OCR $0.96$), \textit{Cuando} escanea su credencial al entrar, \textit{Entonces} RAVE guarda \texttt{AUTORIZADO\_AUTO} con placa \texttt{M78KLP} en $< 2.5\text{ s}$.\newline
+\textbf{PA-04 (Baja confianza OCR):} \textit{Dada} una placa con lodo y confianza OCR $0.72$, \textit{Cuando} entra la moto, \textit{Entonces} RAVE activa \texttt{EN\_ALERTA} (\texttt{BAJA\_CONFIANZA\_OCR}) y abre la ventana para que decida el guardia. \\ \hline
 \end{tabularx}
-\caption{Especificación detallada en extenso del Caso de Uso \texttt{CU-01: Registrar entrada de motocicleta}.}
+\caption{Especificación detallada del Caso de Uso \texttt{CU-01: Registrar entrada de moto}.}
 \end{table}
 
 \begin{table}[H]
@@ -705,24 +669,24 @@ Conforme a las indicaciones del curso (\textit{Especificación de Requerimientos
 \scriptsize
 \begin{tabularx}{\textwidth}{|p{3.2cm}|X|}
 \hline
-\rowcolor{escomazul!15}\textbf{ID y Nombre del CU} & \textbf{CU-02: Registrar y validar salida de motocicleta (con extensión a CU-03)} \\ \hline
-\textbf{Actores} & \textbf{Primarios:} Estudiante, Guardia de Seguridad. \quad \textbf{Secundarios:} Lector QR/Barras, Cámara HD. \\ \hline
-\textbf{Requerimientos y HU} & \texttt{RF-04}, \texttt{RF-05}, \texttt{RF-06}, \texttt{RN-01}, \texttt{RN-02}, \texttt{RNF-01}, \texttt{RNF-05} $\mid$ \textbf{Slices:} \texttt{HU-03}, \texttt{HU-04}, \texttt{HU-05}. \\ \hline
-\textbf{Precondiciones} & La estación de caseta se encuentra activa en modo de supervisión de carril de salida. \\ \hline
-\textbf{Postcondiciones (Éxito)} & Se registra el movimiento de \texttt{SALIDA} validado contra la entrada previa (o resuelto por el guardia con auditoría completa), cerrando el ciclo de estancia de la motocicleta. \\ \hline
-\textbf{Flujo Principal de Eventos (\textit{Camino Feliz})} & \textbf{1. [Estudiante]} Presenta su credencial institucional en el lector de salida.\newline
-\textbf{2. [Sistema --- include CU-05 y CU-06]} Extrae el número de \texttt{boleta} y reconoce por OCR la \texttt{matricula} saliente con confianza $\ge 0.90$.\newline
-\textbf{3. [Sistema]} Consulta el último movimiento autorizado de esa \texttt{boleta} y comprueba que es de tipo \texttt{ENTRADA} y que su matrícula coincide exactamente con la matrícula saliente (\texttt{RN-01}).\newline
-\textbf{4. [Sistema]} Registra el evento de \texttt{SALIDA} con estado \texttt{AUTORIZADO\_AUTO} y muestra en el monitor de caseta las fotografías de entrada y salida en verde (\textit{``SALIDA VALIDADA --- COINCIDENCIA EXACTA''}). \\ \hline
-\textbf{Flujos Alternativos y Excepciones} & \textbf{3a. [Extend CU-07 y CU-03] No existe entrada previa activa (\texttt{SALIDA\_SIN\_ENTRADA}):} El sistema emite alerta roja y sonora, muestra aviso \textit{``ALERTA: Boleta sin registro de entrada activa''} y abre el panel de intervención manual (\texttt{PA-03}).\newline
-\textbf{3b. [Extend CU-07 y CU-03] La matrícula de salida NO coincide con la de entrada (\texttt{DISCREPANCIA\_MATRICULA}):} El sistema emite alerta crítica sonora/roja, muestra lado a lado la placa de entrada vs. la placa de salida y exige resolución del guardia en $\le 3$ clics (\texttt{PA-02}). \\ \hline
-\textbf{Pruebas de Aceptación Asociadas} & \textbf{PA-02 (Discrepancia de placa):} \textit{Dado} que la boleta \texttt{2023630145} ingresó con la placa \texttt{M78KLP}, \textit{Cuando} intenta salir conduciendo una motocicleta con placa \texttt{X99ZZZ}, \textit{Entonces} RAVE bloquea la autorización automática, dispara \texttt{DISCREPANCIA\_MATRICULA} y exige decisión del guardia.\newline
-\textbf{PA-03 (Salida sin entrada):} \textit{Dado} que la boleta \texttt{2022630999} no tiene entrada registrada hoy, \textit{Cuando} escanea su credencial para salir, \textit{Entonces} RAVE dispara alerta \texttt{SALIDA\_SIN\_ENTRADA}. \\ \hline
+\rowcolor{escomazul!15}\textbf{ID y Nombre del CU} & \textbf{CU-02: Registrar y revisar salida de moto (con extensión a CU-03)} \\ \hline
+\textbf{Actores} & \textbf{Primarios:} Alumno, Guardia de Seguridad. \quad \textbf{Secundarios:} Lector de Barras, Cámara HD. \\ \hline
+\textbf{Requerimientos y HU} & \texttt{RF-04}, \texttt{RF-05}, \texttt{RF-06}, \texttt{RN-01}, \texttt{RN-02}, \texttt{RNF-01}, \texttt{RNF-05} $\mid$ \textbf{Historias:} \texttt{HU-03}, \texttt{HU-04}, \texttt{HU-05}. \\ \hline
+\textbf{Precondiciones} & La computadora de la caseta está activa vigilando el carril de salida. \\ \hline
+\textbf{Postcondiciones (Éxito)} & Se guarda la \texttt{SALIDA} revisada contra la entrada previa (o cerrada a mano por el guardia con motivo), terminando la estancia de la moto. \\ \hline
+\textbf{Flujo Principal (\textit{Camino Feliz})} & \textbf{1. [Alumno]} Pasa su credencial por el lector de código de barras de salida.\newline
+\textbf{2. [Sistema --- include CU-05 y CU-06]} Lee la \texttt{boleta} y saca por OCR la placa (\texttt{placa}) de la moto con confianza $\ge 0.90$.\newline
+\textbf{3. [Sistema]} Busca el último paso autorizado de esa \texttt{boleta} y revisa que sea una \texttt{ENTRADA} abierta y que la placa sea exactamente la misma (\texttt{RN-01}).\newline
+\textbf{4. [Sistema]} Guarda el paso como \texttt{SALIDA} en estado \texttt{AUTORIZADO\_AUTO} y muestra en verde las fotos de entrada y salida (\textit{``SALIDA VALIDADA --- COINCIDENCIA EXACTA''}). \\ \hline
+\textbf{Flujos Alternos y Errores} & \textbf{3a. [Extend CU-07 y CU-03] No hay entrada abierta (\texttt{SALIDA\_SIN\_ENTRADA}):} El sistema lanza alerta roja con sonido, muestra \textit{``ALERTA: Boleta sin entrada abierta''} y abre el panel para el guardia (\texttt{PA-03}).\newline
+\textbf{3b. [Extend CU-07 y CU-03] La placa al salir NO coincide (\texttt{DISCREPANCIA\_PLACA}):} El sistema lanza alerta crítica roja y sonora, pone lado a lado la placa de entrada y la de salida, y pide decisión del guardia en $\le 3$ clics (\texttt{PA-02}). \\ \hline
+\textbf{Pruebas de Aceptación} & \textbf{PA-02 (Placa distinta):} \textit{Dado} que la boleta \texttt{2023630145} entró con placa \texttt{M78KLP}, \textit{Cuando} intenta salir con una moto de placa \texttt{X99ZZZ}, \textit{Entonces} RAVE detiene el paso automático, marca \texttt{DISCREPANCIA\_PLACA} y pide decisión del guardia.\newline
+\textbf{PA-03 (Salida sin entrada):} \textit{Dado} que la boleta \texttt{2022630999} no tiene entrada hoy, \textit{Cuando} pasa su credencial para salir, \textit{Entonces} RAVE lanza la alerta \texttt{SALIDA\_SIN\_ENTRADA}. \\ \hline
 \end{tabularx}
-\caption{Especificación detallada en extenso del Caso de Uso \texttt{CU-02: Registrar y validar salida de motocicleta}.}
+\caption{Especificación detallada del Caso de Uso \texttt{CU-02: Registrar y revisar salida de moto}.}
 \end{table}
 
-\textbf{Bosquejo de Interfaz Gráfica de Usuario (\textit{Wireframe / Mock-up} de Caseta para \texttt{CU-01}, \texttt{CU-02} y \texttt{CU-03}):}
+\textbf{Boceto de pantalla (\textit{Wireframe / Mock-up} de la caseta para \texttt{CU-01}, \texttt{CU-02} y \texttt{CU-03}):}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
@@ -733,7 +697,7 @@ Conforme a las indicaciones del curso (\textit{Especificación de Requerimientos
     btnden/.style={rectangle, rounded corners=3pt, draw=alerta!80!black, fill=alerta!20, thick, minimum width=3.1cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries}
 ]
     \node[ventana] (win) at (0,0) {};
-    \node[barra] at (0, 2.87) {RAVE v1.0 --- Monitor de Caseta ESCOM-IPN \hspace{2.8cm} [Modo: CONECTADO] \hspace{0.5cm} Guardia: Turno Matutino};
+    \node[barra] at (0, 2.87) {RAVE v1.0 --- Pantalla de Caseta ESCOM-IPN \hspace{2.8cm} [Modo: CONECTADO] \hspace{0.5cm} Guardia: Turno Matutino};
 
     % Panel izquierdo: Evidencia comparativa
     \node[panel, minimum width=4.3cm, minimum height=2.5cm] at (-4.9, 1.1) {
@@ -746,19 +710,19 @@ Conforme a las indicaciones del curso (\textit{Especificación de Requerimientos
         \textbf{FOTO SALIDA ACTUAL (14:35 h)}\\
         {[Imagen: sal\_02.jpg]}\\
         Confianza OCR: \textbf{94.0\%}\\
-        Placa Detectada: \textcolor{alerta}{\textbf{\texttt{X99-ZZZ}}}
+        Placa Leída: \textcolor{alerta}{\textbf{\texttt{X99-ZZZ}}}
     };
 
     % Panel derecho: Alerta y Resolución en <= 3 clics (RNF-05)
     \node[rectangle, rounded corners=3pt, draw=alerta, very thick, fill=alerta!8, minimum width=4.8cm, minimum height=5.0cm, align=left, font=\scriptsize] at (4.7, -0.15) {
-        \textcolor{alerta}{\textbf{¡ALERTA CRÍTICA ACTIVA!}}\\
-        \textbf{Tipo:} \texttt{DISCREPANCIA\_MATRICULA}\\
+        \textcolor{alerta}{\textbf{¡ALERTA ACTIVA!}}\\
+        \textbf{Tipo:} \texttt{DISCREPANCIA\_PLACA}\\
         La placa de salida (\texttt{X99ZZZ}) NO\\
-        coincide con la entrada (\texttt{M78KLP}).\\[0.2cm]
-        \textbf{Clic 1 --- Motivo de resolución:}\\
+        coincide con la de entrada (\texttt{M78KLP}).\\[0.2cm]
+        \textbf{Clic 1 --- Motivo:}\\
         \texttt{[v] Error lectura / Placa sucia}\\
-        \texttt{[ ] Acreditó propiedad con tarjeta}\\
-        \texttt{[ ] Intento no autorizado (Retener)}\\[0.15cm]
+        \texttt{[ ] Mostró tarjeta de circulación}\\
+        \texttt{[ ] Intento no autorizado (Detener)}\\[0.15cm]
         \textbf{Clic 2 (Opcional) --- Corregir placa:}\\
         \texttt{[ M78KLP \hspace{1.8cm} ]}\\[0.2cm]
         \textbf{Clic 3 --- Decisión del Guardia:}
@@ -769,20 +733,20 @@ Conforme a las indicaciones del curso (\textit{Especificación de Requerimientos
 
     % Bitácora inferior
     \node[panel, minimum width=9.0cm, minimum height=2.1cm] at (-2.55, -1.6) {
-        \textbf{Últimos movimientos registrados en caseta:}\\
+        \textbf{Últimos movimientos en caseta:}\\
         \texttt{14:34:10 | 2021630412 | K45RTY | SALIDA  | AUTORIZADO\_AUTO (1.4s)}\\
         \texttt{14:32:55 | 2024630089 | G19BMX | ENTRADA | AUTORIZADO\_AUTO (1.6s)}\\
         \texttt{14:30:12 | 2022630771 | P88JKL | ENTRADA | AUTORIZADO\_MANUAL}
     };
 \end{tikzpicture}
-\caption{Diseño de interfaz gráfica (\textit{Mock-up}) del Monitor de Caseta y resolución de alertas en $\le 3$ clics (\texttt{RNF-05}).}
+\caption{Boceto de pantalla (\textit{Mock-up}) de la caseta para atender alertas en $\le 3$ clics (\texttt{RNF-05}).}
 \end{figure}
 
 \subsection{Modelo de comportamiento}
-Se modela el comportamiento dinámico de RAVE desde dos perspectivas complementarias en UML:
+El comportamiento paso a paso de RAVE se muestra con dos diagramas UML:
 \begin{enumerate}[noitemsep]
-    \item \textbf{Diagrama de Actividades UML con Carriles (\textit{Swimlanes}):} Representa el flujo de acciones, decisiones y actividades concurrentes entre el \texttt{Estudiante}, el \texttt{Sistema RAVE} y el \texttt{Guardia de Seguridad} durante la validación de salida.
-    \item \textbf{Diagrama de Máquina de Estados UML:} Modela los estados por los que transita un objeto \texttt{RegistroAcceso} desde que se inicia la lectura hasta su resolución final.
+    \item \textbf{Diagrama de Actividades UML con Carriles (\textit{Swimlanes}):} Muestra qué hace el \texttt{Alumno}, el \texttt{Sistema RAVE} y el \texttt{Guardia de Seguridad} durante la salida de una moto.
+    \item \textbf{Diagrama de Máquina de Estados UML:} Muestra por qué estados pasa un \texttt{RegistroAcceso} desde que se escanea la credencial hasta que termina el proceso.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -793,30 +757,30 @@ Se modela el comportamiento dinámico de RAVE desde dos perspectivas complementa
     flujo/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
 ]
     % Encabezados de Carriles
-    \node[font=\footnotesize\bfseries, text=ipnguinda] at (-4.6, 3.8) {Carril 1: Estudiante};
+    \node[font=\footnotesize\bfseries, text=ipnguinda] at (-4.6, 3.8) {Carril 1: Alumno};
     \node[font=\footnotesize\bfseries, text=ipnguinda] at (0.2, 3.8) {Carril 2: Sistema RAVE};
     \node[font=\footnotesize\bfseries, text=ipnguinda] at (5.2, 3.8) {Carril 3: Guardia Seguridad};
 
     \draw[dashed, gray, thick] (-2.4, 4.1) -- (-2.4, -4.5);
     \draw[dashed, gray, thick] (2.8, 4.1) -- (2.8, -4.5);
 
-    % Nodos Carril Estudiante
+    % Nodos Carril Alumno
     \node[circle, fill=black, inner sep=2.2pt] (ini) at (-4.6, 3.1) {};
-    \node[acc] (a1) at (-4.6, 2.0) {1. Escanear credencial\\y posicionar moto};
-    \node[acc] (a6) at (-4.6, -3.2) {6. Avanzar o atender\\indicación del guardia};
+    \node[acc] (a1) at (-4.6, 2.0) {1. Pasar credencial\\y acomodar moto};
+    \node[acc] (a6) at (-4.6, -3.2) {6. Avanzar o seguir\\indicación del guardia};
     \node[circle, draw=black, thick, inner sep=2.8pt] (finext) at (-4.6, -4.2) {};
     \node[circle, fill=black, inner sep=1.6pt] at (-4.6, -4.2) {};
 
     % Nodos Carril Sistema RAVE
-    \node[acc] (s1) at (0.2, 2.0) {2. Extraer boleta y\\reconocer placa por OCR};
-    \node[acc] (s2) at (0.2, 0.7) {3. Consultar última\\entrada activa};
-    \node[dec] (d1) at (0.2, -0.6) {¿Existe entrada y\\placa coincide y\\OCR $\ge 90\%$?};
-    \node[acc] (s3) at (0.2, -2.1) {4a. Registrar salida\\AUTORIZADO\_AUTO};
-    \node[acc, draw=alerta, fill=alerta!10] (s4) at (5.2, -0.6) {4b. Emitir alerta visual\\y sonora en caseta};
+    \node[acc] (s1) at (0.2, 2.0) {2. Sacar boleta y\\leer placa en foto (OCR)};
+    \node[acc] (s2) at (0.2, 0.7) {3. Buscar última\\entrada abierta};
+    \node[dec] (d1) at (0.2, -0.6) {¿Tiene entrada,\\placa igual y\\OCR $\ge 90\%$?};
+    \node[acc] (s3) at (0.2, -2.1) {4a. Guardar salida\\AUTORIZADO\_AUTO};
+    \node[acc, draw=alerta, fill=alerta!10] (s4) at (5.2, -0.6) {4b. Mandar alerta visual\\y sonora en caseta};
 
     % Nodos Carril Guardia
     \node[acc] (g1) at (5.2, -2.0) {5. Revisar foto y elegir\\Autorizar o Denegar};
-    \node[acc] (s5) at (0.2, -3.2) {Guardar resolución\\y actualizar bitácora};
+    \node[acc] (s5) at (0.2, -3.2) {Guardar decisión\\y actualizar historial};
 
     % Transiciones
     \draw[flujo] (ini) -- (a1);
@@ -824,14 +788,14 @@ Se modela el comportamiento dinámico de RAVE desde dos perspectivas complementa
     \draw[flujo] (s1) -- (s2);
     \draw[flujo] (s2) -- (d1);
     \draw[flujo] (d1) -- node[left, font=\tiny]{[Sí]} (s3);
-    \draw[flujo] (d1) -- node[above, font=\tiny]{[No / Discrepancia]} (s4);
+    \draw[flujo] (d1) -- node[above, font=\tiny]{[No / Diferencia]} (s4);
     \draw[flujo] (s4) -- (g1);
     \draw[flujo] (g1) |- (s5);
     \draw[flujo] (s3) -- (a6);
     \draw[flujo] (s5) -- (a6);
     \draw[flujo] (a6) -- (finext);
 \end{tikzpicture}
-\caption{Diagrama de Actividades UML con carriles (\textit{Swimlanes}) para el escenario de validación de salida.}
+\caption{Diagrama de Actividades UML con carriles (\textit{Swimlanes}) para la revisión de salida.}
 \end{figure}
 
 \begin{figure}[H]
@@ -844,8 +808,8 @@ Se modela el comportamiento dinámico de RAVE desde dos perspectivas complementa
 ]
     \node[circle, fill=black, inner sep=2.5pt] (ini) {};
     \node[estado, right=0.8cm of ini] (leido) {Credencial\\Leída};
-    \node[estado, right=1.5cm of leido] (capturado) {Matrícula\\Capturada};
-    \node[estado, right=1.5cm of capturado] (validando) {En Validación\\de Reglas};
+    \node[estado, right=1.5cm of leido] (capturado) {Placa\\Leída};
+    \node[estado, right=1.5cm of capturado] (validando) {Revisando\\Reglas};
 
     \node[estado, below left=1.2cm and 0.2cm of validando, draw=verdeok!80!black, fill=verdeok!12] (auto) {Autorizado\\Automático};
     \node[estaler, below right=1.2cm and 0.2cm of validando] (alerta) {En Alerta\\(Espera Guardia)};
@@ -856,11 +820,11 @@ Se modela el comportamiento dinámico de RAVE desde dos perspectivas complementa
     \node[circle, draw=black, thick, inner sep=3pt, below=1.1cm of auto] (fin) {};
     \node[circle, fill=black, inner sep=1.7pt] at (fin) {};
 
-    \draw[trans] (ini) -- node[above, font=\tiny]{escanearQR()} (leido);
-    \draw[trans] (leido) -- node[above, font=\tiny]{capturarOCR()} (capturado);
-    \draw[trans] (capturado) -- node[above, font=\tiny]{evaluarReglas()} (validando);
+    \draw[trans] (ini) -- node[above, font=\tiny]{leerBarras()} (leido);
+    \draw[trans] (leido) -- node[above, font=\tiny]{leerOCR()} (capturado);
+    \draw[trans] (capturado) -- node[above, font=\tiny]{revisarReglas()} (validando);
     \draw[trans] (validando) -- node[left, sloped, font=\tiny]{[cumple RN-01 y OCR $\ge 0.9$]} (auto);
-    \draw[trans] (validando) -- node[right, sloped, font=\tiny]{[discrepancia o OCR $< 0.9$]} (alerta);
+    \draw[trans] (validando) -- node[right, sloped, font=\tiny]{[diferencia o OCR $< 0.9$]} (alerta);
     \draw[trans] (alerta) -- node[left, font=\tiny]{autorizar(motivo)} (automan);
     \draw[trans] (alerta) -| node[above, pos=0.3, font=\tiny]{denegar(motivo)} (denman);
     \draw[trans] (auto) -- (fin);
@@ -871,36 +835,112 @@ Se modela el comportamiento dinámico de RAVE desde dos perspectivas complementa
 \end{figure}
 
 \subsection{Algoritmos}
-Se especifica mediante pseudocódigo estructurado el algoritmo central de validación cruzada de entrada/salida, manejo de umbral OCR y tolerancia a fallos de red:
+A continuación se presentan dos algoritmos complementarios: primero, el \textbf{algoritmo de reconocimiento de placas en imagen (OCR)} (en diagrama de actividades y en pseudocódigo) que define cómo funcionará la lectura de fotos cuando se conecte una cámara real; y segundo, el \textbf{algoritmo principal de revisión de entradas y salidas} que ya corre en nuestro prototipo de Python (actualmente alimentado con un simulador de OCR).
 
-\begin{lstlisting}[style=pythonstyle, caption={Algoritmo de validación de acceso vehicular, OCR y persistencia resiliente en RAVE.}]
-ALGORITMO ProcesarMovimientoVehicular(cadena_qr, fotograma_camara, tipo_evento)
+\subsubsection{Algoritmo de reconocimiento de placas en imagen (OCR)}
+Como hoy el proyecto no cuenta con una cámara física instalada ni con pruebas en campo, se diseña el flujo paso a paso que seguirá el módulo de visión por computadora (\texttt{IReconocedorOCR}) para encontrar la placa en una foto y sacar su texto:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm and 1.2cm,
+    paso/.style={rectangle, rounded corners=4pt, draw=escomazul, fill=escomazul!8, thick, minimum width=4.4cm, minimum height=0.65cm, align=center, font=\scriptsize},
+    dec/.style={diamond, aspect=2.4, draw=ipnguinda, fill=ipnguinda!10, thick, inner sep=1pt, align=center, font=\tiny\bfseries},
+    ok/.style={rectangle, rounded corners=4pt, draw=verdeok!80!black, fill=verdeok!10, thick, minimum width=3.5cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries},
+    al/.style={rectangle, rounded corners=4pt, draw=alerta, fill=alerta!10, thick, minimum width=3.5cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries},
+    flujo/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
+]
+    \node[circle, fill=black, inner sep=2.2pt] (ini) {};
+    \node[paso, below=0.4cm of ini] (p1) {1. Recibir foto de la moto desde la cámara};
+    \node[paso, below=of p1] (p2) {2. Pasar a escala de grises y quitar ruido (filtro Gaussiano)};
+    \node[paso, below=of p2] (p3) {3. Detectar bordes (Canny) y buscar rectángulo de la placa};
+    \node[paso, below=of p3] (p4) {4. Recortar zona de la placa y mejorar contraste};
+    \node[paso, below=of p4] (p5) {5. Leer caracteres con OCR y limpiar texto (solo A--Z, 0--9)};
+    \node[dec, below=0.6cm of p5] (d1) {¿Se encontró placa y\\confianza $\ge 90\%$?};
+
+    \node[ok, below left=0.7cm and 0.6cm of d1] (resok) {Devolver placa limpia\\y confianza al controlador};
+    \node[al, below right=0.7cm and 0.6cm of d1] (resal) {Marcar BAJA\_CONFIANZA\_OCR\\(pasa a revisión del guardia)};
+
+    \node[circle, draw=black, thick, inner sep=2.8pt, below=1.8cm of d1] (fin) {};
+    \node[circle, fill=black, inner sep=1.6pt] at (fin) {};
+
+    \draw[flujo] (ini) -- (p1);
+    \draw[flujo] (p1) -- (p2);
+    \draw[flujo] (p2) -- (p3);
+    \draw[flujo] (p3) -- (p4);
+    \draw[flujo] (p4) -- (p5);
+    \draw[flujo] (p5) -- (d1);
+    \draw[flujo] (d1) -| node[above, pos=0.25, font=\tiny]{[Sí]} (resok);
+    \draw[flujo] (d1) -| node[above, pos=0.25, font=\tiny]{[No]} (resal);
+    \draw[flujo] (resok) |- (fin);
+    \draw[flujo] (resal) |- (fin);
+\end{tikzpicture}
+\caption{Diagrama de Actividades UML del algoritmo diseñado para el reconocimiento de placas en foto (OCR).}
+\end{figure}
+
+\begin{lstlisting}[style=pythonstyle, caption={Pseudocódigo del algoritmo de reconocimiento de placas en imagen (diseño para \texttt{IReconocedorOCR}).}]
+ALGORITMO ReconocerPlacaEnImagen(foto_moto)
 ENTRADA:
-    cadena_qr: Cadena leída por el escáner óptico
-    fotograma_camara: Matriz de imagen capturada en el carril
-    tipo_evento: 'ENTRADA' o 'SALIDA'
+    foto_moto: Imagen capturada de la moto en el carril
 SALIDA:
-    registro: Objeto RegistroAcceso persistido con su veredicto y alerta
+    (placa_limpia, confianza): Texto de la placa y nivel de confianza (0.0 a 1.0)
 
 INICIO
-    1. SI NO ValidarFormatoBoletaIPN(cadena_qr) ENTONCES
+    1. // Preparar la imagen para facilitar la lectura
+       imagen_gris <- ConvertirAEscalaGrises(foto_moto)
+       imagen_suave <- AplicarFiltroGaussiano(imagen_gris)
+
+    2. // Buscar el rectángulo donde está la placa
+       bordes <- DetectarBordesCanny(imagen_suave)
+       contornos <- BuscarContornosRectangulares(bordes)
+       zona_placa <- ElegirContornoConProporcionDePlaca(contornos)
+
+       SI zona_placa == NULO ENTONCES
+           RETORNAR ("", 0.0)   // No se encontró placa -> dispara alerta manual
+       FIN SI
+
+    3. // Recortar la placa, subir contraste y leer caracteres
+       recorte <- RecortarYMejorarContraste(imagen_gris, zona_placa)
+       (texto_crudo, confianza) <- EjecutarMotorOCR(recorte)
+
+    4. // Dejar solo letras mayúsculas y números (sin guiones ni espacios)
+       placa_limpia <- EliminarCaracteresNoAlfanumericos(Mayusculas(texto_crudo))
+
+    5. RETORNAR (placa_limpia, confianza)
+FIN
+\end{lstlisting}
+
+\subsubsection{Algoritmo central de revisión de entradas y salidas}
+En el siguiente pseudocódigo se resume la lógica central (ya programada en \texttt{src/rave\_core.py}) para revisar entradas y salidas, aplicar el mínimo de confianza del OCR y guardar en local:
+
+\begin{lstlisting}[style=pythonstyle, caption={Algoritmo principal de revisión de acceso, lectura OCR y guardado local en RAVE.}]
+ALGORITMO ProcesarMovimientoVehicular(codigo_barras, foto_camara, tipo_evento)
+ENTRADA:
+    codigo_barras: Texto leído por el escáner de código de barras
+    foto_camara: Imagen tomada de la moto en el carril
+    tipo_evento: 'ENTRADA' o 'SALIDA'
+SALIDA:
+    registro: Objeto RegistroAcceso guardado con su estado y alerta
+
+INICIO
+    1. SI NO ValidarFormatoBoletaIPN(codigo_barras) ENTONCES
            LANZAR Excepcion("Formato de credencial inválido")
        FIN SI
-       boleta <- ExtraerDigitosBoleta(cadena_qr)
+       boleta <- ExtraerDigitosBoleta(codigo_barras)
 
-    2. // Preprocesamiento y extracción OCR (RF-02, RNF-02)
-       roi_placa <- DetectarRegionPlaca(fotograma_camara)
+    2. // Lectura de placa en foto con OCR (RF-02, RNF-02)
+       roi_placa <- DetectarRegionPlaca(foto_camara)
        (texto_placa, confianza) <- EjecutarOCR(roi_placa)
-       placa_normalizada <- EliminarCaracteresNoAlfanumericos(Mayusculas(texto_placa))
+       placa_limpia <- EliminarCaracteresNoAlfanumericos(Mayusculas(texto_placa))
 
-    3. // Consulta de historial de la boleta (RF-04)
+    3. // Buscar historial de la boleta (RF-04)
        ultimo_mov <- Repositorio.ObtenerUltimoMovimientoAutorizado(boleta)
        estado <- 'AUTORIZADO_AUTO'
        alerta <- 'NINGUNA'
 
-    4. // Evaluación de Reglas de Negocio (RN-01, RN-04, RN-05)
+    4. // Revisar Reglas de Negocio (RN-01, RN-04, RN-05)
        SI tipo_evento == 'ENTRADA' ENTONCES
-           SI confianza < 0.90 O Longitud(placa_normalizada) == 0 ENTONCES
+           SI confianza < 0.90 O Longitud(placa_limpia) == 0 ENTONCES
                estado <- 'EN_ALERTA'; alerta <- 'BAJA_CONFIANZA_OCR'
            SINO SI ultimo_mov != NULO Y ultimo_mov.tipo_evento == 'ENTRADA' ENTONCES
                estado <- 'EN_ALERTA'; alerta <- 'ENTRADA_DUPLICADA'
@@ -908,18 +948,18 @@ INICIO
        SINO SI tipo_evento == 'SALIDA' ENTONCES
            SI ultimo_mov == NULO O ultimo_mov.tipo_evento != 'ENTRADA' ENTONCES
                estado <- 'EN_ALERTA'; alerta <- 'SALIDA_SIN_ENTRADA'
-           SINO SI confianza < 0.90 O Longitud(placa_normalizada) == 0 ENTONCES
+           SINO SI confianza < 0.90 O Longitud(placa_limpia) == 0 ENTONCES
                estado <- 'EN_ALERTA'; alerta <- 'BAJA_CONFIANZA_OCR'
-           SINO SI ultimo_mov.matricula != placa_normalizada ENTONCES
-               estado <- 'EN_ALERTA'; alerta <- 'DISCREPANCIA_MATRICULA'
+           SINO SI ultimo_mov.placa != placa_limpia ENTONCES
+               estado <- 'EN_ALERTA'; alerta <- 'DISCREPANCIA_PLACA'
            FIN SI
        FIN SI
 
-    5. // Persistencia resiliente con conmutación a SQLite local (RNF-06)
+    5. // Guardado con respaldo local en SQLite si no hay red (RNF-06)
        SI ServidorCentralDisponible() ENTONCES
-           registro <- RepositorioCentral.Guardar(boleta, placa_normalizada, tipo_evento, confianza, estado, alerta, Sincronizado=VERDADERO)
+           registro <- RepositorioCentral.Guardar(boleta, placa_limpia, tipo_evento, confianza, estado, alerta, Sincronizado=VERDADERO)
        SINO
-           registro <- RepositorioLocalSQLite.Guardar(boleta, placa_normalizada, tipo_evento, confianza, estado, alerta, Sincronizado=FALSO)
+           registro <- RepositorioLocalSQLite.Guardar(boleta, placa_limpia, tipo_evento, confianza, estado, alerta, Sincronizado=FALSO)
        FIN SI
 
     6. SI estado == 'EN_ALERTA' ENTONCES
@@ -930,7 +970,7 @@ FIN
 \end{lstlisting}
 
 \subsection{Flujo de navegación usando la interfaz de usuario}
-Aplicando máquinas de estados al modelado de la navegación entre pantallas (\textit{User Interface Flow Diagram}), se muestran las vistas del sistema y las transiciones accionadas por los roles \texttt{Guardia} y \texttt{Administrador}:
+Usando un diagrama de flujo de pantallas (\textit{User Interface Flow Diagram}), se muestran las ventanas del sistema y cómo se mueve entre ellas el \texttt{Guardia} y el \texttt{Administrador}:
 
 \begin{figure}[H]
 \centering
@@ -940,19 +980,19 @@ Aplicando máquinas de estados al modelado de la navegación entre pantallas (\t
     nav/.style={-{Stealth[length=2.2mm]}, thick, draw=escomazul}
 ]
     \node[pantalla] (login) {IU-01 Pantalla de\\Inicio de Sesión};
-    \node[pantalla, right=2.0cm of login] (monitor) {IU-02 Monitor de Caseta\\en Tiempo Real (Guardia)};
-    \node[pantalla, right=2.0cm of monitor, draw=alerta, fill=alerta!10] (modal) {IU-03 Modal de Alerta y\\Resolución Manual ($\le 3$ clics)};
-    \node[pantalla, below=1.2cm of monitor] (bitacora) {IU-04 Bitácora Rápida\\del Turno Actual};
-    \node[pantalla, below=1.2cm of login] (admin) {IU-05 Panel de Auditoría\\y Corrección (Admin)};
+    \node[pantalla, right=2.0cm of login] (monitor) {IU-02 Pantalla de Caseta\\en Vivo (Guardia)};
+    \node[pantalla, right=2.0cm of monitor, draw=alerta, fill=alerta!10] (modal) {IU-03 Ventana de Alerta\\y Decisión ($\le 3$ clics)};
+    \node[pantalla, below=1.2cm of monitor] (bitacora) {IU-04 Historial Rápido\\del Turno Actual};
+    \node[pantalla, below=1.2cm of login] (admin) {IU-05 Panel de Revisión\\y Corrección (Admin)};
 
     \draw[nav] (login) -- node[above, font=\tiny]{[rol == Guardia]} (monitor);
     \draw[nav] (login) -- node[left, font=\tiny]{[rol == Admin]} (admin);
-    \draw[nav] (monitor) to[bend left=18] node[above, font=\tiny]{Evento con estado EN\_ALERTA} (modal);
+    \draw[nav] (monitor) to[bend left=18] node[above, font=\tiny]{Paso con estado EN\_ALERTA} (modal);
     \draw[nav] (modal) to[bend left=18] node[below, font=\tiny]{Clic Autorizar / Denegar} (monitor);
     \draw[nav, <->] (monitor) -- node[right, font=\tiny]{Ver historial del día} (bitacora);
-    \draw[nav, <->] (admin) -- node[below, font=\tiny]{Consultar / Editar registro} (bitacora);
+    \draw[nav, <->] (admin) -- node[below, font=\tiny]{Buscar / Corregir dato} (bitacora);
 \end{tikzpicture}
-\caption{Diagrama de Flujo de Navegación de la Interfaz de Usuario de RAVE.}
+\caption{Diagrama de navegación entre pantallas del sistema RAVE.}
 \end{figure}
 
 % =========================================================================
@@ -962,13 +1002,13 @@ Aplicando máquinas de estados al modelado de la navegación entre pantallas (\t
 \guia{En diseño se transforma lo comprendido en el análisis en una propuesta de solución técnica.}
 
 \subsection{Definición del estilo arquitectónico}
-Para satisfacer los requerimientos funcionales (\texttt{RF-01} a \texttt{RF-08}) y particularmente los atributos de calidad de tiempo de respuesta $\le 2.5\text{ s}$ (\texttt{RNF-01}), precisión OCR $\ge 90\%$ (\texttt{RNF-02}) y operación resiliente sin red (\texttt{RNF-06}), se seleccionó un \textbf{Estilo Arquitectónico en Capas Híbrido con Persistencia Resiliente (\textit{Layered Architecture + Offline-First Repository Pattern})}, tomando como referencia a Bruegge y Dutoit (\textit{Object-Oriented Software Engineering Using UML, Patterns, and Java}, Cap. 6) y el Nivel 2 (Contenedores) del \textbf{Modelo C4}.
+Para cumplir con los requerimientos funcionales (\texttt{RF-01} a \texttt{RF-08}) y sobre todo con las metas de tiempo menor a $2.5\text{ s}$ (\texttt{RNF-01}), precisión OCR de al menos $90\%$ (\texttt{RNF-02}) y trabajo sin red (\texttt{RNF-06}), elegimos una \textbf{Arquitectura en Capas con respaldo local (\textit{Layered Architecture + Offline-First Repository Pattern})}, tomando como base a Bruegge y Dutoit (\textit{Object-Oriented Software Engineering Using UML, Patterns, and Java}, Cap. 6) y el Nivel 2 (Contenedores) del \textbf{Modelo C4}.
 
-\textbf{Justificación técnica de la elección:}
+\textbf{Por qué elegimos esta arquitectura:}
 \begin{enumerate}[noitemsep]
-    \item \textbf{Separación estricta de responsabilidades (ECB):} Aísla la interfaz gráfica de caseta (\textit{Capa de Presentación}) de las reglas de validación (\textit{Capa de Aplicación/Control}) y de los detalles del motor OCR o de la base de datos (\textit{Capa de Infraestructura y Persistencia}).
-    \item \textbf{Procesamiento en el borde (\textit{Edge Computing} en Caseta):} Ejecutar la captura de cámara y la inferencia OCR localmente en la estación de caseta evita enviar video pesado por la red escolar, garantizando el cumplimiento de $\Delta t \le 2.5\text{ s}$ (\texttt{RNF-01}).
-    \item \textbf{Tolerancia a fallos nativa (\texttt{RNF-06}):} La capa de persistencia implementa un repositorio dual que escribe en el servidor central PostgreSQL cuando hay red y conmuta de forma transparente a un almacén local SQLite cuando ocurre una desconexión.
+    \item \textbf{Separación clara de tareas (ECB):} Mantiene aparte las pantallas (\textit{Capa de Presentación}), las reglas de revisión (\textit{Capa de Control}) y los detalles del lector OCR o la base de datos (\textit{Capa de Servicios y Persistencia}). Gracias a la interfaz \texttt{IReconocedorOCR}, hoy el prototipo trabaja con un simulador de OCR y más adelante se podrá conectar una cámara real sin cambiar la lógica principal.
+    \item \textbf{Procesamiento directo en la caseta (\textit{Edge Computing}):} Cuando se integre la cámara, tomar la foto y leer la placa en la misma computadora de la caseta evitará mandar video pesado por la red de la escuela, ayudando a responder en $\le 2.5\text{ s}$ (\texttt{RNF-01}).
+    \item \textbf{Respaldo ante caídas de red (\texttt{RNF-06}):} La capa de datos contempla escribir en el servidor central PostgreSQL cuando haya conexión y usar la base local SQLite (ya funcionando en el prototipo) si se va la red.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -990,12 +1030,12 @@ Para satisfacer los requerimientos funcionales (\texttt{RF-01} a \texttt{RF-08})
     \node[submod, minimum width=2.6cm] at (5.3, 1.75) {GestorAlertas};
 
     \node[capa] (c3) at (0, 0.2) {};
-    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.1, 0.5) {3. Capa de Servicios de Dominio y Adaptadores};
-    \node[submod] at (-2.2, 0.05) {AdaptadorLectorQR (USB HID)};
+    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.1, 0.5) {3. Capa de Servicios y Adaptadores};
+    \node[submod] at (-2.2, 0.05) {AdaptadorLectorBarras (USB HID)};
     \node[submod] at (2.8, 0.05) {MotorReconocimientoOCR (OpenCV/EasyOCR)};
 
     \node[capa] (c4) at (0, -1.5) {};
-    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.2, -1.2) {4. Capa de Persistencia Híbrida y Entidades};
+    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.2, -1.2) {4. Capa de Datos Híbrida y Entidades};
     \node[submod] at (-2.2, -1.65) {RepositorioHibridoSQLite (Local)};
     \node[submod] at (2.8, -1.65) {ClienteSincronizacionPostgreSQL};
 
@@ -1003,11 +1043,11 @@ Para satisfacer los requerimientos funcionales (\texttt{RF-01} a \texttt{RF-08})
     \draw[dep] (c2.south) -- (c3.north);
     \draw[dep] (c3.south) -- (c4.north);
 \end{tikzpicture}
-\caption{Diagrama del Estilo Arquitectónico en 4 Capas del sistema RAVE.}
+\caption{Diagrama de la Arquitectura en 4 Capas del sistema RAVE.}
 \end{figure}
 
 \subsection{Modelo de objetos}
-Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con UML}, Cap. 4), el \textbf{Diagrama de Objetos UML} muestra una instantánea (\textit{snapshot}) real del sistema en el instante $t = \text{14:35:12}$ del 12 de noviembre de 2026, cuando el estudiante con boleta \texttt{2023630145} intenta salir con una motocicleta cuya placa detectada (\texttt{X99ZZZ}) difiere de la registrada a las 07:12:04 (\texttt{M78KLP}), disparando una instancia de alerta atendida por el guardia en turno:
+Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con UML}, Cap. 4), el \textbf{Diagrama de Objetos UML} muestra una foto exacta del sistema a las $14\text{:}35\text{:}12$ del 12 de noviembre de 2026: el alumno con boleta \texttt{2023630145} intenta salir con una moto cuya placa (\texttt{X99ZZZ}) no coincide con la que registró al entrar a las 07:12:04 (\texttt{M78KLP}), lo que crea una alerta para que la atienda el guardia en turno:
 
 \begin{figure}[H]
 \centering
@@ -1016,7 +1056,7 @@ Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con
     enlace/.style={thick, draw=black!80}
 ]
     \node[obj] (est) at (0, 2.7) {
-        \centering\underline{\textbf{alumno1 : Estudiante}}
+        \centering\underline{\textbf{alumno1 : Alumno}}
         \nodepart{second}
         boleta = "2023630145"\\
         nombre = "Omar Flores Olivares"\\
@@ -1029,7 +1069,7 @@ Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con
         id\_registro = 1041\\
         tipo\_evento = ENTRADA\\
         fecha\_hora = "2026-11-12T07:12:04"\\
-        matricula = "M78KLP"\\
+        placa = "M78KLP"\\
         confianza\_ocr = 0.96\\
         estado = AUTORIZADO\_AUTO
     };
@@ -1040,17 +1080,17 @@ Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con
         id\_registro = 1089\\
         tipo\_evento = SALIDA\\
         fecha\_hora = "2026-11-12T14:35:12"\\
-        matricula = "X99ZZZ"\\
+        placa = "X99ZZZ"\\
         confianza\_ocr = 0.94\\
         estado = EN\_ALERTA\\
-        tipo\_alerta = DISCREPANCIA\_MATRICULA
+        tipo\_alerta = DISCREPANCIA\_PLACA
     };
 
     \node[obj] (alerta) at (0, -3.4) {
         \centering\underline{\textbf{incidencia1 : IncidenciaAlerta}}
         \nodepart{second}
         idAlerta = 52\\
-        tipoAlerta = DISCREPANCIA\_MATRICULA\\
+        tipoAlerta = DISCREPANCIA\_PLACA\\
         severidad = "CRITICA"
     };
 
@@ -1067,11 +1107,11 @@ Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con
     \draw[enlace] (ent.south) -- node[left, sloped, font=\tiny]{comparaCon} (sal.west);
     \draw[enlace] (guardia.west) -- (alerta.east);
 \end{tikzpicture}
-\caption{Diagrama de Objetos UML (Instantánea de ejecución ante discrepancia de matrícula en salida).}
+\caption{Diagrama de Objetos UML (ejemplo real cuando la placa de salida no coincide con la de entrada).}
 \end{figure}
 
 \subsection{Modelo de robustez}
-Aplicando el \textbf{Análisis de Robustez} de Doug Rosenberg y Matt Stephens (\textit{Use Case Driven Object Modeling with UML}), se conectan los actores con los objetos de \textbf{Interfaz/Límite (\texttt{<<boundary>>})}, \textbf{Control (\texttt{<<control>>})} y \textbf{Entidad (\texttt{<<entity>>})}, respetando estrictamente las reglas gramaticales de robustez (los actores solo se comunican con objetos \texttt{<<boundary>>}, y las entidades solo son accedidas a través de objetos \texttt{<<control>>}):
+Usando el \textbf{Análisis de Robustez} de Doug Rosenberg y Matt Stephens (\textit{Use Case Driven Object Modeling with UML}), conectamos a los actores con los objetos de \textbf{Interfaz (\texttt{<<boundary>>})}, \textbf{Control (\texttt{<<control>>})} y \textbf{Entidad (\texttt{<<entity>>})}, siguiendo sus reglas (los actores solo hablan con \texttt{<<boundary>>} y las entidades solo se tocan mediante \texttt{<<control>>}):
 
 \begin{figure}[H]
 \centering
@@ -1083,11 +1123,11 @@ Aplicando el \textbf{Análisis de Robustez} de Doug Rosenberg y Matt Stephens (\
     flujo/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
 ]
     % Actores
-    \node[actor] (est) at (-5.6, 1.8) {Estudiante};
+    \node[actor] (est) at (-5.6, 1.8) {Alumno};
     \node[actor] (gua) at (-5.6, -1.2) {Guardia Seguridad};
 
     % Boundaries
-    \node[bound] (b_qr) at (-2.3, 2.5) {<<boundary>>\\InterfazLectorQR};
+    \node[bound] (b_qr) at (-2.3, 2.5) {<<boundary>>\\InterfazLectorBarras};
     \node[bound] (b_cam) at (-2.3, 1.0) {<<boundary>>\\InterfazCamaraHD};
     \node[bound] (b_ui) at (-2.3, -1.2) {<<boundary>>\\PantallaCasetaUI};
 
@@ -1113,11 +1153,11 @@ Aplicando el \textbf{Análisis de Robustez} de Doug Rosenberg y Matt Stephens (\
     \draw[flujo] (c_acc) -- (b_ui);
     \draw[flujo, <->] (gua) -- (b_ui);
 \end{tikzpicture}
-\caption{Diagrama de Análisis de Robustez (Estereotipos ECB: \texttt{<<boundary>>}, \texttt{<<control>>}, \texttt{<<entity>>}).}
+\caption{Diagrama de Análisis de Robustez (ECB: \texttt{<<boundary>>}, \texttt{<<control>>}, \texttt{<<entity>>}).}
 \end{figure}
 
 \subsection{Modelo de interacción/dinámico}
-A partir del análisis de robustez se derivan dos diagramas de interacción semánticamente equivalentes en UML 2.0 para el escenario crítico \texttt{CU-02 / CU-03 (Validación de Salida y Resolución de Alerta)}: el \textbf{Diagrama de Secuencia UML} (enfatizando el orden temporal vertical) y el \textbf{Diagrama de Comunicación UML} (enfatizando los enlaces estructurales y la numeración jerárquica de mensajes):
+A partir del análisis de robustez presentamos dos diagramas UML 2.0 equivalentes para el caso clave \texttt{CU-02 / CU-03 (Salida y Atención de Alertas)}: el \textbf{Diagrama de Secuencia UML} (muestra el orden de llamadas en el tiempo) y el \textbf{Diagrama de Comunicación UML} (muestra los enlaces entre objetos con los mensajes numerados):
 
 \begin{figure}[H]
 \centering
@@ -1128,7 +1168,7 @@ A partir del análisis de robustez se derivan dos diagramas de interacción sem�
     ret/.style={-{Stealth[length=2mm]}, dashed, thick, draw=ipnguinda}
 ]
     % Participantes
-    \node[part] (p1) at (0, 0) {:Estudiante /\\LectorQR};
+    \node[part] (p1) at (0, 0) {:Alumno /\\LectorBarras};
     \node[part] (p2) at (2.8, 0) {:PantallaCasetaUI\\<<boundary>>};
     \node[part] (p3) at (5.8, 0) {:ControladorAcceso\\<<control>>};
     \node[part] (p4) at (8.8, 0) {:ReconocedorOCR\\<<control>>};
@@ -1142,8 +1182,8 @@ A partir del análisis de robustez se derivan dos diagramas de interacción sem�
     \draw[vida] (11.7, -0.35) -- (11.7, -6.2);
 
     % Mensajes cronológicos
-    \draw[msg] (0, -0.9) -- node[above, font=\tiny]{1: registrar\_salida(qr, img)} (5.8, -0.9);
-    \draw[msg] (5.8, -1.4) -- node[above, font=\tiny]{2: extraer\_matricula(img)} (8.8, -1.4);
+    \draw[msg] (0, -0.9) -- node[above, font=\tiny]{1: registrar\_salida(cod, img)} (5.8, -0.9);
+    \draw[msg] (5.8, -1.4) -- node[above, font=\tiny]{2: extraer\_placa(img)} (8.8, -1.4);
     \draw[ret] (8.8, -1.85) -- node[above, font=\tiny]{2.1: ResultadoOCR(placa, conf)} (5.8, -1.85);
     \draw[msg] (5.8, -2.35) -- node[above, font=\tiny]{3: obtener\_ultimo\_movimiento(boleta)} (11.7, -2.35);
     \draw[ret] (11.7, -2.8) -- node[above, font=\tiny]{3.1: regEntradaPrevia} (5.8, -2.8);
@@ -1151,19 +1191,19 @@ A partir del análisis de robustez se derivan dos diagramas de interacción sem�
     % Fragmento combinado alt
     \draw[thick, draw=ipnguinda] (1.6, -3.15) rectangle (12.4, -5.95);
     \node[fill=ipnguinda, text=white, font=\tiny\bfseries, anchor=north west] at (1.6, -3.15) {alt};
-    \node[font=\tiny\bfseries, text=verdeok!80!black, anchor=west] at (2.3, -3.35) {[placaSalida == regEntradaPrevia.matricula y conf >= 0.90]};
+    \node[font=\tiny\bfseries, text=verdeok!80!black, anchor=west] at (2.3, -3.35) {[placaSalida == regEntradaPrevia.placa y conf >= 0.90]};
 
     \draw[msg] (5.8, -3.75) -- node[above, font=\tiny]{4a: guardar(SALIDA, AUTORIZADO\_AUTO)} (11.7, -3.75);
     \draw[ret] (5.8, -4.15) -- node[above, font=\tiny]{4a.1: mostrarPasoAutorizado()} (2.8, -4.15);
 
     \draw[dashed, thick, draw=ipnguinda] (1.6, -4.45) -- (12.4, -4.45);
-    \node[font=\tiny\bfseries, text=alerta, anchor=west] at (2.3, -4.65) {[discrepancia de placa o sin entrada previa]};
+    \node[font=\tiny\bfseries, text=alerta, anchor=west] at (2.3, -4.65) {[placa diferente o sin entrada previa]};
 
     \draw[msg] (5.8, -5.05) -- node[above, font=\tiny]{4b: guardar(SALIDA, EN\_ALERTA)} (11.7, -5.05);
     \draw[ret] (5.8, -5.45) -- node[above, font=\tiny]{4b.1: dispararAlertaModal(evidencia)} (2.8, -5.45);
     \draw[msg] (2.8, -5.8) -- node[above, font=\tiny]{5: actualizar\_resolucion\_manual(id, decision, motivo)} (11.7, -5.8);
 \end{tikzpicture}
-\caption{Diagrama de Secuencia UML para el escenario de validación de salida y resolución de alertas.}
+\caption{Diagrama de Secuencia UML para la revisión de salida y atención de alertas.}
 \end{figure}
 
 \begin{figure}[H]
@@ -1177,18 +1217,18 @@ A partir del análisis de robustez se derivan dos diagramas de interacción sem�
     \node[obj] (ocr) at (11.0, 2.0) {:ReconocedorOCR};
     \node[obj] (repo) at (5.5, -0.6) {:RepositorioHibridoSQLite};
 
-    \draw[link] (ui) -- node[above, font=\tiny]{1: registrar\_salida(qr, img) $\rightarrow$}
+    \draw[link] (ui) -- node[above, font=\tiny]{1: registrar\_salida(cod, img) $\rightarrow$}
                         node[below, font=\tiny]{$\leftarrow$ 4: notificarEstado(reg)} (ctrl);
-    \draw[link] (ctrl) -- node[above, font=\tiny]{2: extraer\_matricula(img) $\rightarrow$}
+    \draw[link] (ctrl) -- node[above, font=\tiny]{2: extraer\_placa(img) $\rightarrow$}
                           node[below, font=\tiny]{$\leftarrow$ 2.1: ResultadoOCR} (ocr);
     \draw[link] (ctrl) -- node[right, font=\tiny, align=left]{3: obtener\_ultimo\_movimiento(boleta) $\downarrow$\\3.1: guardar(reg) $\downarrow$} (repo);
     \draw[link] (ui.south) |- node[below, pos=0.7, font=\tiny]{5: actualizar\_resolucion\_manual(id, decision, motivo) $\rightarrow$} (repo.west);
 \end{tikzpicture}
-\caption{Diagrama de Comunicación UML semánticamente equivalente al Diagrama de Secuencia.}
+\caption{Diagrama de Comunicación UML equivalente al Diagrama de Secuencia.}
 \end{figure}
 
 \subsection{Clases de software}
-El \textbf{Diagrama de Clases de Software} especifica las clases de implementación en Python (con tipos de datos, visibilidad \texttt{+} pública / \texttt{-} privada y firmas de métodos), manteniendo correspondencia directa con el módulo \texttt{src/rave\_core.py}:
+El \textbf{Diagrama de Clases de Software} muestra las clases programadas en Python (con tipos de datos, visibilidad \texttt{+} pública / \texttt{-} privada y métodos), en correspondencia directa con el archivo \texttt{src/rave\_core.py}:
 
 \begin{figure}[H]
 \centering
@@ -1204,16 +1244,16 @@ El \textbf{Diagrama de Clases de Software} especifica las clases de implementaci
         - reconocedor : IReconocedorOCR\\
         - modo\_offline : bool
         \nodepart{third}
-        + registrar\_entrada(qr: str, img: str) : RegistroAcceso\\
-        + registrar\_salida(qr: str, img: str) : RegistroAcceso\\
-        + normalizar\_matricula(placa: str) : str
+        + registrar\_entrada(codigo\_barras: str, img: str) : RegistroAcceso\\
+        + registrar\_salida(codigo\_barras: str, img: str) : RegistroAcceso\\
+        + normalizar\_placa(placa: str) : str
     };
 
     \node[umlclass] (ocr) at (7.0, 3.0) {
         \centering\textbf{<<interface>>\\IReconocedorOCR}
         \nodepart{second}
         \nodepart{third}
-        + extraer\_matricula(ruta\_img: str) : ResultadoOCR
+        + extraer\_placa(ruta\_img: str) : ResultadoOCR
     };
 
     \node[umlclass] (cred) at (-5.8, 3.0) {
@@ -1221,7 +1261,7 @@ El \textbf{Diagrama de Clases de Software} especifica las clases de implementaci
         \nodepart{second}
         + PATRON\_BOLETA : Pattern
         \nodepart{third}
-        + extraer\_boleta(cadena\_qr: str) : str
+        + extraer\_boleta(codigo\_barras: str) : str
     };
 
     \node[umlclass] (repo) at (0, -1.2) {
@@ -1241,7 +1281,7 @@ El \textbf{Diagrama de Clases de Software} especifica las clases de implementaci
         \nodepart{second}
         + id\_registro : Optional[int]\\
         + boleta : str\\
-        + matricula : str\\
+        + placa : str\\
         + tipo\_evento : TipoEvento\\
         + fecha\_hora : datetime\\
         + confianza\_ocr : float\\
@@ -1254,13 +1294,13 @@ El \textbf{Diagrama de Clases de Software} especifica las clases de implementaci
     \draw[rel, dashed] (ctrl.west) -- node[above, font=\tiny]{<<usa>>} (cred.east);
     \draw[rel] (ctrl.east) -- node[above, font=\tiny]{1} (ocr.west);
     \draw[rel] (ctrl.south) -- node[left, font=\tiny]{1} (repo.north);
-    \draw[rel, dashed] (repo.east) -- node[above, font=\tiny]{<<persiste>>} (reg.west);
+    \draw[rel, dashed] (repo.east) -- node[above, font=\tiny]{<<guarda>>} (reg.west);
 \end{tikzpicture}
-\caption{Diagrama de Clases de Software (Nivel 4 de Código C4 / UML) implementado en \texttt{rave\_core.py}.}
+\caption{Diagrama de Clases de Software (C4 Nivel 4 / UML) implementado en \texttt{rave\_core.py}.}
 \end{figure}
 
 \subsection{Definición de componentes de software}
-El \textbf{Diagrama de Componentes UML 2.0} agrupa las clases en unidades modulares reemplazables interconectadas mediante interfaces provistas y requeridas:
+El \textbf{Diagrama de Componentes UML 2.0} agrupa las clases en piezas independientes conectadas mediante interfaces claras:
 
 \begin{figure}[H]
 \centering
@@ -1277,14 +1317,14 @@ El \textbf{Diagrama de Componentes UML 2.0} agrupa las clases en unidades modula
 
     \draw[con] (ui) -- node[above, font=\tiny]{IControlAcceso} (core);
     \draw[con] (core) -- node[above, font=\tiny]{IReconocedorOCR} (ocr);
-    \draw[con] (core) -- node[above, sloped, font=\tiny]{IValidadorQR} (qr);
+    \draw[con] (core) -- node[above, sloped, font=\tiny]{IValidadorBoleta} (qr);
     \draw[con] (core) -- node[right, font=\tiny]{IRepositorioAcceso} (db);
 \end{tikzpicture}
 \caption{Diagrama de Componentes de Software (UML 2.0 / C4 Nivel 3) del sistema RAVE.}
 \end{figure}
 
 \subsection{Modelo de despliegue}
-El \textbf{Diagrama de Despliegue UML} representa la distribución física de los artefactos ejecutables sobre los nodos de hardware instalados en la caseta vehicular y el servidor de la ESCOM:
+El \textbf{Diagrama de Despliegue UML} muestra la distribución física \textbf{proyectada} de cada parte del sistema cuando se instale en la caseta y el servidor de ESCOM. Actualmente el equipo cuenta solo con la computadora y el lector de código de barras USB para probar la lectura de boleta y el prototipo en Python/SQLite; la cámara HD, el servidor PostgreSQL y posibles accesorios físicos futuros (una base con ranura para evitar fotos de credenciales en teléfonos y una pluma automática de acceso) forman parte de la fase de despliegue con presupuesto:
 
 \begin{figure}[H]
 \centering
@@ -1293,11 +1333,11 @@ El \textbf{Diagrama de Despliegue UML} representa la distribución física de lo
     perif/.style={rectangle, draw=escomazul, fill=white, thick, minimum width=3.4cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
     red/.style={thick, draw=black!80, <->}
 ]
-    \node[perif] (lec) at (-5.2, 1.0) {<<device>>\\Lector Óptico QR/Barras\\{\normalfont\tiny [USB HID]}};
+    \node[perif] (lec) at (-5.2, 1.0) {<<device>>\\Lector de Código de Barras\\{\normalfont\tiny [USB HID]}};
     \node[perif] (cam) at (-5.2, -1.0) {<<device>>\\Cámara HD Carril\\{\normalfont\tiny [RTSP / USB 3.0]}};
 
     \node[nodo] (pc) at (0.2, 0) {
-        \textbf{<<device>> Estación Caseta ESCOM}\\
+        \textbf{<<device>> Computadora Caseta ESCOM}\\
         \textit{<<execution environment>> Python 3.11}\\[0.1cm]
         $\bullet$ \texttt{<<artifact>> rave\_core.py}\\
         $\bullet$ \texttt{<<artifact>> ocr\_engine.onnx}\\
@@ -1309,7 +1349,7 @@ El \textbf{Diagrama de Despliegue UML} representa la distribución física de lo
         \textit{<<execution environment>> Linux / Docker}\\[0.1cm]
         $\bullet$ \texttt{<<artifact>> api\_sync\_rave.py}\\
         $\bullet$ \texttt{<<artifact>> PostgreSQL 16 (bd\_rave)}\\
-        $\bullet$ \texttt{<<artifact>> Almacén de Evidencias}
+        $\bullet$ \texttt{<<artifact>> Carpeta de Fotos}
     };
 
     \draw[red] (lec.east) -- node[above, sloped, font=\tiny]{<<USB 2.0>>} (pc.west);
@@ -1326,19 +1366,19 @@ El \textbf{Diagrama de Despliegue UML} representa la distribución física de lo
 \guia{Esta etapa demuestra que la solución construida corresponde con lo especificado y que sus funciones principales trabajan correctamente.}
 
 \subsection{Código}
-A continuación se presenta la implementación funcional en Python 3.11 del módulo medular \texttt{src/rave\_core.py}, el cual materializa las clases del Modelo de Diseño (\texttt{ControladorAccesoRAVE}, \texttt{RepositorioHibridoSQLite}, \texttt{ServicioValidacionCredencial} y \texttt{RegistroAcceso}) aplicando las reglas \texttt{RN-01} a \texttt{RN-05}:
+Aquí se muestra la parte principal en Python 3.11 del archivo \texttt{src/rave\_core.py}, donde se programaron las clases del Modelo de Diseño (\texttt{ControladorAccesoRAVE}, \texttt{RepositorioHibridoSQLite}, \texttt{ServicioValidacionCredencial} y \texttt{RegistroAcceso}) junto con las reglas \texttt{RN-01} a \texttt{RN-05}. Como aún no contamos con cámara OCR física, el controlador recibe el módulo OCR a través de la interfaz \texttt{IReconocedorOCR}, lo que permite probar todo el flujo con datos simulados y dejar listo el espacio para el motor de reconocimiento de imágenes real:
 
-\begin{lstlisting}[style=pythonstyle, caption={Fragmento principal implementado y verificado en \texttt{src/rave\_core.py}.}]
+\begin{lstlisting}[style=pythonstyle, caption={Código principal implementado y probado en \texttt{src/rave\_core.py}.}]
 class ServicioValidacionCredencial:
-    """Implementa RF-01: Decodificación y validación de número de boleta del IPN."""
+    """Implementa RF-01: Lectura y validación de boleta del IPN."""
     PATRON_BOLETA = re.compile(r"^(?:BOLETA:)?(\d{10}|PE\d{8}|PP\d{8})$")
 
     @classmethod
-    def extraer_boleta(cls, cadena_qr: str) -> str:
-        limpia = cadena_qr.strip().upper()
+    def extraer_boleta(cls, codigo_barras: str) -> str:
+        limpia = codigo_barras.strip().upper()
         coincidencia = cls.PATRON_BOLETA.match(limpia)
         if not coincidencia:
-            raise ValueError(f"Formato de credencial inválido: '{cadena_qr}'")
+            raise ValueError(f"Formato de credencial inválido: '{codigo_barras}'")
         return coincidencia.group(1)
 
 
@@ -1352,13 +1392,13 @@ class ControladorAccesoRAVE:
         self.modo_offline = modo_offline
 
     @staticmethod
-    def normalizar_matricula(placa: str) -> str:
+    def normalizar_placa(placa: str) -> str:
         return re.sub(r"[^A-Z0-9]", "", placa.upper())
 
-    def registrar_salida(self, codigo_qr: str, ruta_imagen: str) -> RegistroAcceso:
-        boleta = ServicioValidacionCredencial.extraer_boleta(codigo_qr)
-        res_ocr = self.reconocedor.extraer_matricula(ruta_imagen)
-        placa_norm = self.normalizar_matricula(res_ocr.matricula)
+    def registrar_salida(self, codigo_barras: str, ruta_imagen: str) -> RegistroAcceso:
+        boleta = ServicioValidacionCredencial.extraer_boleta(codigo_barras)
+        res_ocr = self.reconocedor.extraer_placa(ruta_imagen)
+        placa_norm = self.normalizar_placa(res_ocr.placa)
 
         ultimo = self.repositorio.obtener_ultimo_movimiento_autorizado(boleta)
         estado = EstadoMovimiento.AUTORIZADO_AUTO
@@ -1371,13 +1411,13 @@ class ControladorAccesoRAVE:
         elif res_ocr.confianza < self.UMBRAL_CONFIANZA_OCR or not placa_norm:
             estado = EstadoMovimiento.EN_ALERTA
             alerta = TipoAlerta.BAJA_CONFIANZA_OCR
-        elif ultimo.matricula != placa_norm:
-            # RN-01 y RF-04: La matrícula de salida no coincide con la de entrada
+        elif ultimo.placa != placa_norm:
+            # RN-01 y RF-04: La placa de salida no coincide con la de entrada
             estado = EstadoMovimiento.EN_ALERTA
-            alerta = TipoAlerta.DISCREPANCIA_MATRICULA
+            alerta = TipoAlerta.DISCREPANCIA_PLACA
 
         registro = RegistroAcceso(
-            boleta=boleta, matricula=placa_norm, tipo_evento=TipoEvento.SALIDA,
+            boleta=boleta, placa=placa_norm, tipo_evento=TipoEvento.SALIDA,
             confianza_ocr=res_ocr.confianza, estado=estado, tipo_alerta=alerta,
             ruta_fotografia=res_ocr.ruta_imagen, sincronizado=not self.modo_offline,
         )
@@ -1385,39 +1425,39 @@ class ControladorAccesoRAVE:
 \end{lstlisting}
 
 \subsection{Pruebas}
-La suite automatizada de pruebas de aceptación (\texttt{tests/test\_rave.py}) se ejecutó mediante el corredor estándar \texttt{unittest} de Python 3, validando los 6 escenarios críticos del sistema:
+Corrimos las pruebas automáticas unitarias y de aceptación (\texttt{tests/test\_rave.py}) con \texttt{unittest} de Python 3 para revisar los 6 escenarios principales de la lógica del sistema. \textbf{Aclaración importante:} como todavía no tenemos cámaras OCR reales ni presupuesto para equipo de visión, estas pruebas utilizan la clase \texttt{SimuladorOCRFijo} (que entrega placas y niveles de confianza de prueba) para validar que las reglas de negocio, la lectura de boleta, las alertas y el guardado en SQLite funcionan correctamente; la fiabilidad real del OCR sobre fotos tomadas en la caseta queda pendiente para cuando se cuente con cámara física.
 
 \begin{table}[H]
 \centering
 \scriptsize
 \begin{tabularx}{\textwidth}{|c|p{2.3cm}|X|X|c|}
 \hline
-\rowcolor{grisclaro}\textbf{ID Prueba} & \textbf{Requerimientos / Reglas} & \textbf{Datos de Entrada de Prueba} & \textbf{Resultado Esperado y Obtenido} & \textbf{Estado} \\ \hline
-\textbf{PA-01} & RF-01, RF-02, RF-03, RF-04 & Entrada: \texttt{BOLETA:2023630145}, Placa \texttt{M78-KLP} ($96\%$). Salida: misma boleta y placa. & Entrada y salida registradas como \texttt{AUTORIZADO\_AUTO} con placa normalizada \texttt{M78KLP} y alerta \texttt{NINGUNA}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
-\textbf{PA-02} & RN-01, RF-04, RF-05 & Entrada: boleta \texttt{2023630145} con placa \texttt{M78-KLP}. Salida: misma boleta con placa \texttt{X99-ZZZ} ($94\%$). & Bloqueo de salida automática; estado \texttt{EN\_ALERTA} con tipo \texttt{DISCREPANCIA\_MATRICULA}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
-\textbf{PA-03} & RN-01, RF-05 & Intento de salida de boleta \texttt{2022630999} con placa \texttt{G12-ABC} sin entrada previa registrada. & Estado \texttt{EN\_ALERTA} con causa \texttt{SALIDA\_SIN\_ENTRADA}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
-\textbf{PA-04} & RN-04, RF-06, RNF-02, RNF-05 & Entrada con placa sucia \texttt{M7?-KLP} (confianza OCR $72\% < 90\%$) y resolución del guardia \texttt{GUARDIA-TURNO-01}. & Se dispara \texttt{BAJA\_CONFIANZA\_OCR}; tras resolución manual cambia a \texttt{AUTORIZADO\_MANUAL} con placa corregida \texttt{M78KLP}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
-\textbf{PA-05} & RF-08, RNF-06 & Registro de entrada de boleta \texttt{2021630555} con \texttt{modo\_offline=True} y posterior invocación a \texttt{sincronizar\_pendientes()}. & Se guarda localmente con \texttt{sincronizado=False} sin pérdida de datos y sincroniza 1 registro al reconectar. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
-\textbf{PA-06} & RF-01 & Lectura de código corrupto \texttt{"QR\_INVALIDO\_123"}. & Lanza excepción controlada \texttt{ValueError} rechazando el formato inválido. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
+\rowcolor{grisclaro}\textbf{ID Prueba} & \textbf{Requerimientos / Reglas} & \textbf{Datos de Prueba (OCR simulado)} & \textbf{Resultado Esperado y Obtenido} & \textbf{Estado} \\ \hline
+\textbf{PA-01} & RF-01, RF-02, RF-03, RF-04 & Entrada: \texttt{BOLETA:2023630145}, Placa simulada \texttt{M78-KLP} ($96\%$). Salida: misma boleta y placa. & Entrada y salida guardadas como \texttt{AUTORIZADO\_AUTO} con placa limpia \texttt{M78KLP} y alerta \texttt{NINGUNA}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
+\textbf{PA-02} & RN-01, RF-04, RF-05 & Entrada: boleta \texttt{2023630145} con placa \texttt{M78-KLP}. Salida: misma boleta con placa simulada \texttt{X99-ZZZ} ($94\%$). & Frena la salida automática; marca \texttt{EN\_ALERTA} con tipo \texttt{DISCREPANCIA\_PLACA}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
+\textbf{PA-03} & RN-01, RF-05 & Intento de salida de boleta \texttt{2022630999} con placa simulada \texttt{G12-ABC} sin tener entrada previa. & Marca \texttt{EN\_ALERTA} por \texttt{SALIDA\_SIN\_ENTRADA}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
+\textbf{PA-04} & RN-04, RF-06, RNF-02, RNF-05 & Entrada con placa sucia simulada \texttt{M7?-KLP} (confianza $72\% < 90\%$) y decisión del guardia \texttt{GUARDIA-TURNO-01}. & Salta \texttt{BAJA\_CONFIANZA\_OCR}; tras la revisión del guardia pasa a \texttt{AUTORIZADO\_MANUAL} con placa corregida \texttt{M78KLP}. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
+\textbf{PA-05} & RF-08, RNF-06 & Entrada de boleta \texttt{2021630555} con \texttt{modo\_offline=True} y luego llamada a \texttt{sincronizar\_pendientes()}. & Se guarda en SQLite con \texttt{sincronizado=False} sin perder datos y marca 1 registro como sincronizado. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
+\textbf{PA-06} & RF-01 & Lectura de código dañado \texttt{"CODIGO\_INVALIDO\_123"}. & Lanza error controlado \texttt{ValueError} rechazando el formato inválido. & \textcolor{verdeok}{\textbf{OK (Pasa)}} \\ \hline
 \end{tabularx}
-\caption{Matriz de resultados reales obtenidos al ejecutar la suite \texttt{tests/test\_rave.py} (6/6 pruebas aprobadas en $0.009\text{ s}$).}
+\caption{Resultados obtenidos al correr \texttt{tests/test\_rave.py} con \texttt{SimuladorOCRFijo} (6/6 pruebas de lógica aprobadas en $0.009\text{ s}$).}
 \end{table}
 
 \subsection{Repositorio de versiones}
-El código fuente, las pruebas automatizadas y los archivos fuente en \LaTeX{} del documento se encuentran organizados bajo control de versiones Git con la siguiente estructura de directorios:
+El código, las pruebas automáticas y este documento en \LaTeX{} se llevan en un repositorio Git con esta estructura:
 \begin{itemize}[noitemsep]
-    \item \texttt{Proyecto-RAVE-borrador/src/rave\_core.py}: Implementación de las entidades de dominio, validación de credenciales, controlador de acceso, reglas de negocio y persistencia híbrida SQLite.
-    \item \texttt{Proyecto-RAVE-borrador/tests/test\_rave.py}: Suite ejecutable de pruebas unitarias y de aceptación (\texttt{PA-01} a \texttt{PA-06}).
-    \item \texttt{Proyecto-RAVE-borrador/PlantillaLaTeX/PlantillaAyDS.tex}: Documento maestro de especificación, análisis, diseño y pruebas del proyecto RAVE.
+    \item \texttt{PROYECTO-RAVE/src/rave\_core.py}: Código de las clases del sistema, lectura de boletas, reglas de negocio, interfaz OCR y guardado local en SQLite.
+    \item \texttt{PROYECTO-RAVE/tests/test\_rave.py}: Pruebas automáticas unitarias y de aceptación (\texttt{PA-01} a \texttt{PA-06}) usando \texttt{SimuladorOCRFijo}.
+    \item \texttt{PROYECTO-RAVE/PlantillaLaTeX/PlantillaAyDS.tex}: Documento completo de planeación, requerimientos, análisis, diseño y pruebas de RAVE.
 \end{itemize}
 
 \subsection{Video-demo y capturas de interfaz}
-Para la validación ejecutiva de la implementación ($5 \pm 2$ minutos con cámara abierta de los cuatro integrantes del equipo y apoyo de hasta 10 capturas en diapositivas), se sigue la escaleta de demostración:
+Para la demostración en video ($5 \pm 2$ minutos con cámara encendida de los cuatro integrantes y hasta 10 capturas en diapositivas), seguimos este guion alineado con lo que realmente tenemos funcionando:
 \begin{enumerate}[noitemsep]
-    \item \textbf{Minuto 0:00--1:00 (Contexto y Arquitectura):} Presentación del equipo 4BV1, problemática en la caseta de ESCOM y vista de contenedores/despliegue de RAVE.
-    \item \textbf{Minuto 1:00--2:30 (Flujo Normal de Entrada y Salida --- \texttt{PA-01}):} Demostración en vivo del escaneo de credencial QR, captura de placa por OCR ($\ge 90\%$) y autorización automática de entrada y salida coincidente en $< 2.5\text{ s}$.
-    \item \textbf{Minuto 2:30--4:00 (Manejo de Discrepancia y Resolución en 3 Clics --- \texttt{PA-02} y \texttt{PA-04}):} Simulación de intento de salida con placa distinta (\texttt{X99-ZZZ}), activación de alerta visual/sonora y resolución manual del guardia con evidencia fotográfica.
-    \item \textbf{Minuto 4:00--5:00 (Tolerancia a Fallos y Auditoría --- \texttt{PA-05}):} Demostración de operación local sin red en SQLite, sincronización posterior y consulta administrativa.
+    \item \textbf{Minuto 0:00--1:00 (Problema, Estado Real y Arquitectura):} Presentación del equipo 4BV1, el problema en la caseta de ESCOM, aclaración de lo que ya opera (lector de código de barras + prototipo Python/SQLite) frente a lo diseñado a futuro (cámara OCR, base física anti-fraude para credenciales y pluma de acceso).
+    \item \textbf{Minuto 1:00--2:30 (Lectura de Credencial Real y Flujo Normal --- \texttt{PA-01}):} Prueba en vivo pasando una credencial física por el lector de código de barras para obtener la boleta, explicación del algoritmo de reconocimiento de placas en imagen y ejecución de entrada/salida coincidente con OCR simulado.
+    \item \textbf{Minuto 2:30--4:00 (Placa distinta y baja confianza --- \texttt{PA-02} y \texttt{PA-04}):} Ejecución de pruebas automáticas ante placa diferente (\texttt{X99-ZZZ}) y lectura borrosa ($<90\%$), mostrando cómo se activa la alerta y cómo el guardia decide en máximo 3 clics en el boceto de pantalla.
+    \item \textbf{Minuto 4:00--5:00 (Guardado local en SQLite y mejoras a futuro --- \texttt{PA-05}):} Demostración del guardado local sin conexión en SQLite y cierre con la propuesta de mejoras futuras (pluma automática y ranura física para credenciales).
 \end{enumerate}
 
 % =========================================================================
@@ -1437,7 +1477,7 @@ Para la validación ejecutiva de la implementación ($5 \pm 2$ minutos con cáma
     \item Brown, S. (2018). \textit{The C4 Model for Visualising Software Architecture}. Leanpub. Disponible en: \url{https://c4model.com/}
     \item Ambler, S. W. (2004). \textit{The Object Primer: Agile Model-Driven Development with UML 2.0} (3rd ed.). Cambridge University Press.
     \item Bruegge, B. y Dutoit, A. H. (2009). \textit{Object-Oriented Software Engineering Using UML, Patterns, and Java} (3rd ed.). Prentice Hall.
-    \item \textbf{Declaración de uso ético y referenciado de herramientas de Inteligencia Artificial:} Conforme a los lineamientos de evaluación del documento \textit{Artefactos y Entregables de un Proyecto de Desarrollo de Software} (p. 7), el equipo declara que se empleó asistencia de modelos de lenguaje de IA (\textit{ChatGPT / Gemini Antigravity}) como apoyo para la estructuración de plantillas en \LaTeX{}, diagramación en TikZ y revisión de estilo técnico, siendo la definición del problema en ESCOM, reglas de negocio, validación de requerimientos y verificación de pruebas responsabilidad académica de los integrantes del equipo RAVE.
+    \item \textbf{Declaración de uso ético de herramientas de Inteligencia Artificial:} Siguiendo las reglas del documento \textit{Artefactos y Entregables de un Proyecto de Desarrollo de Software} (p. 7), el equipo declara que usó apoyo de herramientas de IA (\textit{ChatGPT / Gemini Antigravity}) para armar la plantilla en \LaTeX{}, dibujar los diagramas en TikZ y revisar la redacción. La definición del problema en ESCOM, las reglas del negocio, los requerimientos y la revisión de pruebas son responsabilidad del equipo RAVE.
 \end{enumerate}
 
 \end{document}
