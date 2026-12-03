@@ -455,23 +455,86 @@ Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{
 \begin{table}[H]
 \centering
 \scriptsize
-\begin{tabularx}{\textwidth}{|p{2.9cm}|p{2.1cm}|p{2.3cm}|X|}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
 \hline
-\rowcolor{grisclaro}\textbf{Dato} & \textbf{Tipo y Tamaño} & \textbf{Valores / Formato} & \textbf{Qué guarda, reglas y de dónde sale} \\ \hline
-\texttt{id\_registro} & Entero (\texttt{INTEGER PK}) & $1 \dots 99999999$ (Autoincremental) & Número único para identificar cada entrada o salida. Lo genera la base de datos en automático. \\ \hline
-\texttt{boleta} & Texto (\texttt{VARCHAR(10)}) & Formato: \texttt{\^{}(\textbackslash d\{10\}|PE\textbackslash d\{8\})\$} & Boleta del alumno de ESCOM. No puede ir vacía. Sale de leer el código de barras (\texttt{RF-01}). \\ \hline
-\texttt{placa} & Texto (\texttt{VARCHAR(10)}) & Letras y números en mayúsculas sin guiones (ej. \texttt{M78KLP}) & Placa de la moto. No puede ir vacía. Sale del OCR (\texttt{RF-02}) o la corrige el guardia a mano (\texttt{RF-06}). \\ \hline
-\texttt{tipo\_evento} & Lista fija (\texttt{VARCHAR(10)}) & \texttt{'ENTRADA'} $\mid$ \texttt{'SALIDA'} & Indica si la moto está entrando o saliendo de la caseta (\texttt{RF-03}). \\ \hline
-\texttt{fecha\_hora} & Fecha y Hora (\texttt{TIMESTAMP}) & ISO-8601 (\texttt{YYYY-MM-DDTHH:MM:SS}) & Fecha y hora exacta del paso. El guardia no puede cambiarla (\texttt{RN-03}). Sale del reloj del sistema. \\ \hline
-\texttt{confianza\_ocr} & Decimal (\texttt{REAL}) & Rango $[0.00, 1.00]$ & Qué tan seguro estuvo el OCR al leer la placa. Si baja de $0.90$, lanza alerta (\texttt{RN-04}). \\ \hline
-\texttt{estado} & Lista fija (\texttt{VARCHAR(20)}) & \texttt{'AUTORIZADO\_AUTO'}, \texttt{'EN\_ALERTA'}, \texttt{'AUTORIZADO\_MANUAL'}, \texttt{'DENEGADO\_MANUAL'} & Resultado final del acceso después de aplicar las reglas automáticas o la decisión del guardia. \\ \hline
-\texttt{tipo\_alerta} & Lista fija (\texttt{VARCHAR(25)}) & \texttt{'NINGUNA'}, \texttt{'BAJA\_CONFIANZA\_OCR'}, \texttt{'SALIDA\_SIN\_ENTRADA'}, \texttt{'DISCREPANCIA\_PLACA'}, \texttt{'ENTRADA\_DUPLICADA'} & Razón exacta por la que saltó una alerta (\texttt{RF-05}). Por defecto vale \texttt{'NINGUNA'}. \\ \hline
-\texttt{ruta\_fotografia} & Texto (\texttt{VARCHAR(255)}) & Ruta de archivo (\texttt{capturas/YYYYMMDD/...}) & Carpeta y nombre de la foto (\texttt{.jpg}) guardada como evidencia del paso (\texttt{RF-02}). \\ \hline
-\texttt{id\_guardia\_resolucion} & Texto (\texttt{VARCHAR(20)}) & Opcional (\texttt{NULL} si pasó en automático) & Identificador del guardia que autorizó o negó el paso a mano tras una alerta (\texttt{RF-06}, \texttt{RN-02}). \\ \hline
-\texttt{motivo\_resolucion} & Texto (\texttt{VARCHAR(200)}) & Texto libre o lista de motivos & Explicación que anota el guardia al cerrar una alerta (ej. \textit{``Placa con lodo, se revisó tarjeta de circulación''}). \\ \hline
-\texttt{sincronizado} & Booleano (\texttt{INTEGER 0/1}) & \texttt{1} (Subido) $\mid$ \texttt{0} (Pendiente local) & Marca para el modo sin red (\texttt{RNF-06}): indica si el registro ya se subió al servidor central. \\ \hline
+\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Estudiante}} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{boleta} & \texttt{Varchar(10)} & NO & Número de boleta \\ \hline
+--- & \texttt{nombre} & \texttt{Varchar(100)} & NO & Nombre completo del estudiante \\ \hline
 \end{tabularx}
-\caption{Diccionario de Datos principal del sistema RAVE.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
+\hline
+\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla Moto}} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{placa} & \texttt{Varchar(10)} & NO & Placa extraida de la foto de la camara \\ \hline
+\texttt{FK} & \texttt{boleta} & \texttt{Varchar(10)} & NO &  \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
+\hline
+\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Registro\_Acceso}} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_registro} & \texttt{Int} & NO & Identificador del escaneo \\ \hline
+\texttt{FK} & \texttt{boleta} & \texttt{Varchar(10)} & NO & Boleta del estudiante \\ \hline
+\texttt{FK} & \texttt{placa} & \texttt{Varchar(10)} & NO & Número de placa registrada \\ \hline
+--- & \texttt{tipo} & \texttt{Varchar(10)} & NO & Solo \texttt{ENTRADA} o \texttt{SALIDA} \\ \hline
+--- & \texttt{fecha\_hora} & \texttt{DateTime} & NO & Hora del escaneo \\ \hline
+--- & \texttt{ruta\_foto} & \texttt{Varchar(255)} & SI & Ubicación de la foto de la placa \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
+\hline
+\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Alerta}} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_alerta} & \texttt{Int} & NO & Identificador de la alerta \\ \hline
+\texttt{FK} & \texttt{Id\_registro} & \texttt{Int} & NO & Registro de entrada que no tiene salida \\ \hline
+--- & \texttt{fecha\_hora} & \texttt{DateTime} & NO & Momento que se generó la alerta \\ \hline
+--- & \texttt{estado} & \texttt{Varchar(10)} & NO & Solo \texttt{PENDIENTE} o \texttt{ATENDIDA} \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
+\hline
+\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Policias}} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_policias} & \texttt{Int} & NO & Identificador único del guardia de seguridad \\ \hline
+--- & \texttt{nombre} & \texttt{Varchar(100)} & NO & Nombre completo del guardia en turno \\ \hline
+\end{tabularx}
+\end{table}
+
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
+\hline
+\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Alerta\_Policias}} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_alerta\_policias} & \texttt{Int} & NO & Guardia que la recibió \\ \hline
+\texttt{FK} & \texttt{Id\_alerta} & \texttt{Int} & NO & Alerta guardia \\ \hline
+\texttt{FK} & \texttt{fecha\_policias} & \texttt{Int} & NO & Fecha en la que inicio la alerta \\ \hline
+\end{tabularx}
+\end{table}
 \end{table}
 
 \subsection{Especificación de requerimientos}
