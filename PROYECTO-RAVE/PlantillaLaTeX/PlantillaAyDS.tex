@@ -194,31 +194,7 @@ El diagrama de contexto marca el límite del sistema \textbf{RAVE} y muestra qu�
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    node distance=1.4cm and 2.5cm,
-    sistema/.style={circle, draw=ipnguinda, fill=ipnguinda!10, very thick, minimum size=2.8cm, align=center, font=\small\bfseries},
-    externo/.style={rectangle, draw=escomazul, fill=white, thick, minimum width=3.1cm, minimum height=0.9cm, align=center, font=\footnotesize\bfseries},
-    flujo/.style={-{Stealth[length=2.5mm]}, thick, draw=black!80}
-]
-    \node[sistema] (rave) {\textbf{0}\\Sistema\\RAVE};
-
-    \node[externo, above left=0.8cm and 2.3cm of rave] (est) {Alumno};
-    \node[externo, below left=0.8cm and 2.3cm of rave] (dispositivos) {Lector de Barras / Cámara};
-    \node[externo, above right=0.8cm and 2.3cm of rave] (guardia) {Guardia de Seguridad};
-    \node[externo, below right=0.8cm and 2.3cm of rave] (admin) {Administrador};
-
-    \draw[flujo] (est) -- node[above, sloped, font=\scriptsize]{Credencial y placa visible} (rave);
-    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Aviso de paso / alerta} (est);
-
-    \draw[flujo] (dispositivos) -- node[above, sloped, font=\scriptsize]{Código de barras + Foto de moto} (rave);
-    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Orden para tomar foto} (dispositivos);
-
-    \draw[flujo] (rave) -- node[above, sloped, font=\scriptsize]{Alerta, foto y estado de acceso} (guardia);
-    \draw[flujo] (guardia) -- node[below, sloped, font=\scriptsize]{Paso autorizado / denegado a mano} (rave);
-
-    \draw[flujo] (admin) -- node[above, sloped, font=\scriptsize]{Filtros de búsqueda y corrección} (rave);
-    \draw[flujo] (rave) -- node[below, sloped, font=\scriptsize]{Historial y bitácora de accesos} (admin);
-\end{tikzpicture}
+\includegraphics[width=0.8\textwidth]{diagramas/DigContx.jpeg}
 \caption{Diagrama de contexto inicial del sistema RAVE.}
 \end{figure}
 
@@ -379,28 +355,7 @@ Usando el \textbf{Modelo C4} de Simon Brown (\textit{System Landscape Diagram}),
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    node distance=1.1cm and 1.6cm,
-    persona/.style={rectangle, rounded corners=6pt, draw=escomazul, fill=escomazul!12, thick, minimum width=3.1cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
-    sistpropio/.style={rectangle, rounded corners=4pt, draw=ipnguinda, fill=ipnguinda!15, very thick, minimum width=3.6cm, minimum height=1.3cm, align=center, font=\footnotesize\bfseries},
-    sistext/.style={rectangle, rounded corners=4pt, draw=gray!80!black, fill=grisclaro, thick, dashed, minimum width=3.4cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
-    rel/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
-]
-    \node[persona] (alumno) {Alumno con Moto\\{\normalfont\tiny [Persona - ESCOM]}};
-    \node[persona, right=of alumno] (guardia) {Guardia de Seguridad\\{\normalfont\tiny [Persona - Caseta]}};
-    \node[persona, right=of guardia] (admin) {Administrador\\{\normalfont\tiny [Persona - ESCOM]}};
-
-    \node[sistpropio, below=1.4cm of guardia] (rave) {Sistema RAVE\\{\normalfont\tiny [Programa principal]}\\Control de acceso de motos};
-
-    \node[sistext, left=of rave] (credencial) {Credencialización\\DAE / SAES IPN\\{\normalfont\tiny [Emite credencial con barras]}};
-    \node[sistext, right=of rave] (perifericos) {Equipo de Caseta\\Lector de Barras + Cámara HD\\{\normalfont\tiny [Dispositivos de captura]}};
-
-    \draw[rel] (credencial) -- node[left, font=\tiny]{Emite credencial} (alumno);
-    \draw[rel] (alumno) -- node[above, sloped, font=\tiny]{Pasa credencial y moto} (perifericos);
-    \draw[rel] (perifericos) -- node[above, font=\tiny]{Barras + Foto} (rave);
-    \draw[rel, <->] (guardia) -- node[right, font=\tiny]{Vigila y resuelve alertas} (rave);
-    \draw[rel, <->] (admin) -- node[below, sloped, font=\tiny]{Revisa y corrige datos} (rave);
-\end{tikzpicture}
+\includegraphics[width=0.8\textwidth]{diagramas/DigC4.jpeg}
 \caption{Diagrama de Panorama del Sistema (\textit{System Landscape Diagram} --- Modelo C4) en ESCOM.}
 \end{figure}
 
