@@ -169,23 +169,7 @@ A grandes rasgos, RAVE se divide en cinco bloques que trabajan uno tras otro cad
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    node distance=0.9cm and 1.1cm,
-    modulo/.style={rectangle, rounded corners=4pt, draw=escomazul, fill=grisclaro, thick, minimum width=3.4cm, minimum height=1.2cm, align=center, font=\footnotesize\bfseries},
-    flecha/.style={-{Stealth[length=2.5mm]}, thick, draw=ipnguinda}
-]
-    \node[modulo] (captura) {1. Módulo de Captura\\(Lector de Barras + Cámara)};
-    \node[modulo, right=of captura] (ocr) {2. Lectura de Placas\\en Foto (OCR)};
-    \node[modulo, right=of ocr] (validacion) {3. Módulo Central de\\Revisión y Reglas};
-    \node[modulo, below=of ocr] (ui) {4. Pantalla de Caseta\\y Panel Administrador};
-    \node[modulo, below=of validacion] (bd) {5. Base de Datos\\(Servidor + SQLite Local)};
-
-    \draw[flecha] (captura) -- node[above, font=\scriptsize]{Boleta + Foto} (ocr);
-    \draw[flecha] (ocr) -- node[above, font=\scriptsize]{Placa + Confianza} (validacion);
-    \draw[flecha] (validacion) -- node[left, font=\scriptsize]{Alertas / Estado} (ui);
-    \draw[flecha] (ui) -- node[right, font=\scriptsize]{Decisión manual} (validacion);
-    \draw[flecha, <->] (validacion) -- node[right, font=\scriptsize]{Consulta / Guardado} (bd);
-\end{tikzpicture}
+\includegraphics[width=0.8\textwidth]{diagramas/Arquitectura.jpeg}
 \caption{Vista inicial de los bloques principales de RAVE.}
 \end{figure}
 
@@ -450,120 +434,18 @@ Para mostrar las funciones principales del sistema desde el enfoque Orientado a 
 \subsection{Modelo CRC}
 Usando la técnica de \textbf{Tarjetas CRC (Clase--Responsabilidad--Colaborador)} de Kent Beck, Ward Cunningham y Scott Ambler (\textit{Agile Modeling}), definimos las clases principales del problema, qué deben saber o hacer y con qué otras clases trabajan:
 
-\begin{table}[H]
+\begin{figure}[H]
 \centering
-\scriptsize
-\begin{tabularx}{\textwidth}{|p{3.1cm}|X|p{3.6cm}|}
-\hline
-\rowcolor{ipnguinda!15}\textbf{Clase Candidata} & \textbf{Responsabilidades (Saber y Hacer)} & \textbf{Colaboradores Directos} \\ \hline
-\textbf{Alumno}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Saber su boleta, nombre completo y si sigue inscrito en la escuela.
-    \item Saber qué motos están ligadas a sus registros de acceso.
-    \item Pedir el registro de entrada o salida pasando su credencial.
-\end{itemize} & \texttt{Moto}\newline \texttt{RegistroAcceso}\newline \texttt{CredencialBarras} \\ \hline
-\textbf{Moto}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Saber su placa limpia (sin guiones ni espacios), marca, modelo y color.
-    \item Revisar si su placa coincide con el texto que sacó el OCR.
-\end{itemize} & \texttt{RegistroAcceso}\newline \texttt{ReconocedorOCR} \\ \hline
-\textbf{RegistroAcceso}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Saber su ID, boleta, placa leída, tipo de paso (\texttt{ENTRADA}/\texttt{SALIDA}), fecha/hora, ruta de la foto, confianza del OCR y estado.
-    \item Guardar la decisión manual del guardia cuando saltó una alerta.
-\end{itemize} & \texttt{Alumno}\newline \texttt{Moto}\newline \texttt{IncidenciaAlerta}\newline \texttt{GuardiaSeguridad} \\ \hline
-\textbf{IncidenciaAlerta}\newline \textit{(Entidad de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Saber qué problema ocurrió (\texttt{DISCREPANCIA\_PLACA}, \texttt{SALIDA\_SIN\_ENTRADA}, \texttt{BAJA\_CONFIANZA\_OCR}), qué tan grave es y a qué hora pasó.
-    \item Guardar el motivo que escribió o eligió el guardia al autorizar o negar el paso.
-\end{itemize} & \texttt{RegistroAcceso}\newline \texttt{GuardiaSeguridad} \\ \hline
-\textbf{ValidadorAcceso}\newline \textit{(Control / Coordinador)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Coordinar la lectura de la boleta y el envío de la foto al OCR.
-    \item Buscar la última entrada abierta de la boleta y revisar las reglas \texttt{RN-01} a \texttt{RN-05}.
-    \item Crear una \texttt{IncidenciaAlerta} si la placa no coincide o la lectura tiene poca confianza.
-\end{itemize} & \texttt{RegistroAcceso}\newline \texttt{ReconocedorOCR}\newline \texttt{IncidenciaAlerta}\newline \texttt{RepositorioRegistros} \\ \hline
-\textbf{ReconocedorOCR}\newline \textit{(Servicio de Dominio)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Recibir la foto de la cámara, ubicar la placa y sacar las letras y números junto con su nivel de confianza ($0.0$--$1.0$).
-\end{itemize} & \texttt{ValidadorAcceso}\newline \texttt{Moto} \\ \hline
-\textbf{GuardiaSeguridad}\newline \textit{(Entidad / Operador)} & \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-    \item Saber su número de empleado, nombre y turno.
-    \item Ver la foto de una alerta y decidir si deja pasar o frena la moto.
-\end{itemize} & \texttt{IncidenciaAlerta}\newline \texttt{RegistroAcceso} \\ \hline
-\end{tabularx}
+\includegraphics[width=0.8\textwidth]{diagramas/Dig crc.jpeg}
 \caption{Modelo de Tarjetas CRC (Clase--Responsabilidad--Colaborador) de RAVE.}
-\end{table}
+\end{figure}
 
 \subsection{Modelo de Dominio}
 El Modelo de Dominio muestra en un Diagrama de Clases UML los conceptos clave del problema en ESCOM, sus datos principales y cómo se relacionan entre sí (con sus multiplicidades):
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    clase/.style={rectangle split, rectangle split parts=2, draw=escomazul, fill=white, thick, text width=4.1cm, font=\scriptsize, align=left},
-    asoc/.style={thick, draw=black!80}
-]
-    \node[clase] (alumno) at (0, 3.2) {
-        \centering\textbf{Alumno}
-        \nodepart{second}
-        boleta : Cadena (10 dígitos)\\
-        nombreCompleto : Cadena\\
-        programaAcademico : Cadena\\
-        estadoVigencia : Booleano
-    };
-
-    \node[clase] (moto) at (6.2, 3.2) {
-        \centering\textbf{Moto}
-        \nodepart{second}
-        placa : Cadena\\
-        marca : Cadena\\
-        color : Cadena
-    };
-
-    \node[clase] (registro) at (3.1, 0) {
-        \centering\textbf{RegistroAcceso}
-        \nodepart{second}
-        idRegistro : Entero\\
-        tipoEvento : TipoEvento\\
-        fechaHora : FechaHora\\
-        placaDetectada : Cadena\\
-        confianzaOCR : Decimal\\
-        rutaFotografia : Cadena\\
-        estadoValidacion : EstadoMovimiento
-    };
-
-    \node[clase] (alerta) at (3.1, -3.5) {
-        \centering\textbf{IncidenciaAlerta}
-        \nodepart{second}
-        idAlerta : Entero\\
-        tipoAlerta : TipoAlerta\\
-        fechaHoraGeneracion : FechaHora\\
-        decisionGuardia : Cadena\\
-        motivoResolucion : Cadena
-    };
-
-    \node[clase] (guardia) at (9.5, -3.5) {
-        \centering\textbf{GuardiaSeguridad}
-        \nodepart{second}
-        idEmpleado : Cadena\\
-        nombre : Cadena\\
-        turno : Cadena
-    };
-
-    \node[clase] (admin) at (-3.1, 0) {
-        \centering\textbf{Administrador}
-        \nodepart{second}
-        idUsuario : Cadena\\
-        nombre : Cadena\\
-        cargo : Cadena
-    };
-
-    % Relaciones con multiplicidades
-    \draw[asoc] (alumno.south) -- node[left, pos=0.2, font=\tiny]{1} node[left, pos=0.85, font=\tiny]{0..*} node[left, midway, font=\tiny]{realiza} (registro.north west);
-    \draw[asoc] (moto.south) -- node[right, pos=0.2, font=\tiny]{1} node[right, pos=0.85, font=\tiny]{0..*} node[right, midway, font=\tiny]{participa en} (registro.north east);
-    \draw[asoc] (alumno.east) -- node[above, pos=0.12, font=\tiny]{1} node[above, pos=0.88, font=\tiny]{1..*} node[above, midway, font=\tiny]{maneja} (moto.west);
-
-    % Composición RegistroAcceso *-- 0..1 IncidenciaAlerta
-    \draw[asoc, {Diamond[length=3mm, width=2mm, fill=black]}-] (registro.south) -- node[left, pos=0.18, font=\tiny]{1} node[left, pos=0.85, font=\tiny]{0..1} node[right, midway, font=\tiny]{genera} (alerta.north);
-
-    \draw[asoc] (guardia.west) -- node[above, pos=0.15, font=\tiny]{0..1} node[above, pos=0.85, font=\tiny]{0..*} node[above, midway, font=\tiny]{resuelve} (alerta.east);
-    \draw[asoc] (admin.east) -- node[above, pos=0.15, font=\tiny]{0..1} node[above, pos=0.85, font=\tiny]{0..*} node[above, midway, font=\tiny]{revisa/corrige} (registro.west);
-\end{tikzpicture}
+\includegraphics[width=0.8\textwidth]{diagramas/Dig MD .jpg}
 \caption{Diagrama de Clases UML del Modelo de Dominio de RAVE.}
 \end{figure}
 
@@ -706,87 +588,16 @@ El comportamiento paso a paso de RAVE se muestra con dos diagramas UML:
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    acc/.style={rectangle, rounded corners=4pt, draw=escomazul, fill=escomazul!8, thick, minimum width=3.1cm, minimum height=0.7cm, align=center, font=\scriptsize},
-    dec/.style={diamond, aspect=2.1, draw=ipnguinda, fill=ipnguinda!10, thick, inner sep=1pt, align=center, font=\tiny\bfseries},
-    flujo/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
-]
-    % Encabezados de Carriles
-    \node[font=\footnotesize\bfseries, text=ipnguinda] at (-4.6, 3.8) {Carril 1: Alumno};
-    \node[font=\footnotesize\bfseries, text=ipnguinda] at (0.2, 3.8) {Carril 2: Sistema RAVE};
-    \node[font=\footnotesize\bfseries, text=ipnguinda] at (5.2, 3.8) {Carril 3: Guardia Seguridad};
-
-    \draw[dashed, gray, thick] (-2.4, 4.1) -- (-2.4, -4.5);
-    \draw[dashed, gray, thick] (2.8, 4.1) -- (2.8, -4.5);
-
-    % Nodos Carril Alumno
-    \node[circle, fill=black, inner sep=2.2pt] (ini) at (-4.6, 3.1) {};
-    \node[acc] (a1) at (-4.6, 2.0) {1. Pasar credencial\\y acomodar moto};
-    \node[acc] (a6) at (-4.6, -3.2) {6. Avanzar o seguir\\indicación del guardia};
-    \node[circle, draw=black, thick, inner sep=2.8pt] (finext) at (-4.6, -4.2) {};
-    \node[circle, fill=black, inner sep=1.6pt] at (-4.6, -4.2) {};
-
-    % Nodos Carril Sistema RAVE
-    \node[acc] (s1) at (0.2, 2.0) {2. Sacar boleta y\\leer placa en foto (OCR)};
-    \node[acc] (s2) at (0.2, 0.7) {3. Buscar última\\entrada abierta};
-    \node[dec] (d1) at (0.2, -0.6) {¿Tiene entrada,\\placa igual y\\OCR $\ge 90\%$?};
-    \node[acc] (s3) at (0.2, -2.1) {4a. Guardar salida\\AUTORIZADO\_AUTO};
-    \node[acc, draw=alerta, fill=alerta!10] (s4) at (5.2, -0.6) {4b. Mandar alerta visual\\y sonora en caseta};
-
-    % Nodos Carril Guardia
-    \node[acc] (g1) at (5.2, -2.0) {5. Revisar foto y elegir\\Autorizar o Denegar};
-    \node[acc] (s5) at (0.2, -3.2) {Guardar decisión\\y actualizar historial};
-
-    % Transiciones
-    \draw[flujo] (ini) -- (a1);
-    \draw[flujo] (a1) -- (s1);
-    \draw[flujo] (s1) -- (s2);
-    \draw[flujo] (s2) -- (d1);
-    \draw[flujo] (d1) -- node[left, font=\tiny]{[Sí]} (s3);
-    \draw[flujo] (d1) -- node[above, font=\tiny]{[No / Diferencia]} (s4);
-    \draw[flujo] (s4) -- (g1);
-    \draw[flujo] (g1) |- (s5);
-    \draw[flujo] (s3) -- (a6);
-    \draw[flujo] (s5) -- (a6);
-    \draw[flujo] (a6) -- (finext);
-\end{tikzpicture}
-\caption{Diagrama de Actividades UML con carriles (\textit{Swimlanes}) para la revisión de salida.}
+\includegraphics[width=0.8\textwidth]{diagramas/dgcomest.jpg}
+\caption{Diagrama de Modelo de comportamiento.}
+\includegraphics[width=0.8\textwidth]{diagramas/dgcomest1.jpg}
+\caption{Diagrama de Modelo de comportamiento.}
 \end{figure}
-
+\pagebreak
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    node distance=1.1cm and 1.6cm,
-    estado/.style={rectangle, rounded corners=6pt, draw=escomazul, fill=grisclaro, thick, minimum width=2.9cm, minimum height=0.9cm, align=center, font=\scriptsize\bfseries},
-    estaler/.style={rectangle, rounded corners=6pt, draw=alerta, fill=alerta!10, thick, minimum width=3.1cm, minimum height=0.9cm, align=center, font=\scriptsize\bfseries},
-    trans/.style={-{Stealth[length=2.2mm]}, thick, draw=black!80}
-]
-    \node[circle, fill=black, inner sep=2.5pt] (ini) {};
-    \node[estado, right=0.8cm of ini] (leido) {Credencial\\Leída};
-    \node[estado, right=1.5cm of leido] (capturado) {Placa\\Leída};
-    \node[estado, right=1.5cm of capturado] (validando) {Revisando\\Reglas};
-
-    \node[estado, below left=1.2cm and 0.2cm of validando, draw=verdeok!80!black, fill=verdeok!12] (auto) {Autorizado\\Automático};
-    \node[estaler, below right=1.2cm and 0.2cm of validando] (alerta) {En Alerta\\(Espera Guardia)};
-
-    \node[estado, below=1.1cm of alerta, draw=verdeok!80!black] (automan) {Autorizado\\Manual};
-    \node[estado, right=1.2cm of automan, draw=alerta] (denman) {Denegado\\Manual};
-
-    \node[circle, draw=black, thick, inner sep=3pt, below=1.1cm of auto] (fin) {};
-    \node[circle, fill=black, inner sep=1.7pt] at (fin) {};
-
-    \draw[trans] (ini) -- node[above, font=\tiny]{leerBarras()} (leido);
-    \draw[trans] (leido) -- node[above, font=\tiny]{leerOCR()} (capturado);
-    \draw[trans] (capturado) -- node[above, font=\tiny]{revisarReglas()} (validando);
-    \draw[trans] (validando) -- node[left, sloped, font=\tiny]{[cumple RN-01 y OCR $\ge 0.9$]} (auto);
-    \draw[trans] (validando) -- node[right, sloped, font=\tiny]{[diferencia o OCR $< 0.9$]} (alerta);
-    \draw[trans] (alerta) -- node[left, font=\tiny]{autorizar(motivo)} (automan);
-    \draw[trans] (alerta) -| node[above, pos=0.3, font=\tiny]{denegar(motivo)} (denman);
-    \draw[trans] (auto) -- (fin);
-    \draw[trans] (automan) -| (fin);
-    \draw[trans] (denman.south) |- (fin.east);
-\end{tikzpicture}
-\caption{Diagrama de Máquina de Estados UML del objeto \texttt{RegistroAcceso}.}
+\includegraphics[width=0.8\textwidth]{diagramas/modest2.jpg}
+\caption{Diagrama de Modelo de comportamiento.}
 \end{figure}
 
 \subsection{Algoritmos}
@@ -929,24 +740,7 @@ Usando un diagrama de flujo de pantallas (\textit{User Interface Flow Diagram}),
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-     node distance=1.1cm and 1.8cm,
-    pantalla/.style={rectangle, rounded corners=4pt, draw=ipnguinda, fill=ipnguinda!8, thick, minimum width=3.4cm, minimum height=1.0cm, align=center, font=\scriptsize\bfseries},
-    nav/.style={-{Stealth[length=2.2mm]}, thick, draw=escomazul}
-]
-    \node[pantalla] (login) {IU-01 Pantalla de\\Inicio de Sesión};
-    \node[pantalla, right=2.0cm of login] (monitor) {IU-02 Pantalla de Caseta\\en Vivo (Guardia)};
-    \node[pantalla, right=2.0cm of monitor, draw=alerta, fill=alerta!10] (modal) {IU-03 Ventana de Alerta\\y Decisión ($\le 3$ clics)};
-    \node[pantalla, below=1.2cm of monitor] (bitacora) {IU-04 Historial Rápido\\del Turno Actual};
-    \node[pantalla, below=1.2cm of login] (admin) {IU-05 Panel de Revisión\\y Corrección (Admin)};
-
-    \draw[nav] (login) -- node[above, font=\tiny]{[rol == Guardia]} (monitor);
-    \draw[nav] (login) -- node[left, font=\tiny]{[rol == Admin]} (admin);
-    \draw[nav] (monitor) to[bend left=18] node[above, font=\tiny]{Paso con estado EN\_ALERTA} (modal);
-    \draw[nav] (modal) to[bend left=18] node[below, font=\tiny]{Clic Autorizar / Denegar} (monitor);
-    \draw[nav, <->] (monitor) -- node[right, font=\tiny]{Ver historial del día} (bitacora);
-    \draw[nav, <->] (admin) -- node[below, font=\tiny]{Buscar / Corregir dato} (bitacora);
-\end{tikzpicture}
+\includegraphics[width=0.8\textwidth]{diagramas/Dig nav.jpg}
 \caption{Diagrama de navegación entre pantallas del sistema RAVE.}
 \end{figure}
 
@@ -1006,62 +800,7 @@ Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    obj/.style={rectangle split, rectangle split parts=2, draw=ipnguinda, fill=white, thick, text width=4.6cm, font=\scriptsize, align=left},
-    enlace/.style={thick, draw=black!80}
-]
-    \node[obj] (est) at (0, 2.7) {
-        \centering\underline{\textbf{alumno1 : Alumno}}
-        \nodepart{second}
-        boleta = "2023630145"\\
-        nombre = "Omar Flores Olivares"\\
-        estadoVigencia = true
-    };
-
-    \node[obj] (ent) at (-3.5, -0.3) {
-        \centering\underline{\textbf{regEntrada : RegistroAcceso}}
-        \nodepart{second}
-        id\_registro = 1041\\
-        tipo\_evento = ENTRADA\\
-        fecha\_hora = "2026-11-12T07:12:04"\\
-        placa = "M78KLP"\\
-        confianza\_ocr = 0.96\\
-        estado = AUTORIZADO\_AUTO
-    };
-
-    \node[obj] (sal) at (3.5, -0.3) {
-        \centering\underline{\textbf{regSalida : RegistroAcceso}}
-        \nodepart{second}
-        id\_registro = 1089\\
-        tipo\_evento = SALIDA\\
-        fecha\_hora = "2026-11-12T14:35:12"\\
-        placa = "X99ZZZ"\\
-        confianza\_ocr = 0.94\\
-        estado = EN\_ALERTA\\
-        tipo\_alerta = DISCREPANCIA\_PLACA
-    };
-
-    \node[obj] (alerta) at (0, -3.4) {
-        \centering\underline{\textbf{incidencia1 : IncidenciaAlerta}}
-        \nodepart{second}
-        idAlerta = 52\\
-        tipoAlerta = DISCREPANCIA\_PLACA\\
-        severidad = "CRITICA"
-    };
-
-    \node[obj] (guardia) at (6.5, -3.4) {
-        \centering\underline{\textbf{guardiaMat : GuardiaSeguridad}}
-        \nodepart{second}
-        idEmpleado = "GUA-014"\\
-        turno = "Matutino"
-    };
-
-    \draw[enlace] (est.south west) -- (ent.north);
-    \draw[enlace] (est.south east) -- (sal.north);
-    \draw[enlace] (sal.south) -- (alerta.north east);
-    \draw[enlace] (ent.south) -- node[left, sloped, font=\tiny]{comparaCon} (sal.west);
-    \draw[enlace] (guardia.west) -- (alerta.east);
-\end{tikzpicture}
+\includegraphics[width=0.8\textwidth]{diagramas/Mod obj.jpg}
 \caption{Diagrama de Objetos UML (ejemplo real cuando la placa de salida no coincide con la de entrada).}
 \end{figure}
 
