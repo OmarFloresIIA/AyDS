@@ -173,15 +173,6 @@ A grandes rasgos, RAVE se divide en cinco bloques que trabajan uno tras otro cad
 \caption{Vista inicial de los bloques principales de RAVE.}
 \end{figure}
 
-\subsection{Diagrama de contexto}
-El diagrama de contexto marca el límite del sistema \textbf{RAVE} y muestra qué datos entran y salen entre el programa, las personas y el equipo de la caseta en ESCOM:
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\textwidth]{diagramas/DigContx.jpeg}
-\caption{Diagrama de contexto inicial del sistema RAVE.}
-\end{figure}
-
 \subsection{Cronograma}
 Nuestro calendario abarca 8 semanas efectivas (desde mediados de octubre hasta la semana de entrega final, del lunes 7 al viernes 11 de diciembre), acomodando los 4 Sprints de Scrum con las etapas de la materia:
 
@@ -348,25 +339,7 @@ Siguiendo el Nivel 1 del \textbf{Modelo C4 (\textit{System Context Diagram})}, a
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    node distance=1.3cm and 2.2cm,
-    c4sist/.style={rectangle, rounded corners=4pt, draw=ipnguinda, fill=ipnguinda!12, very thick, minimum width=4.2cm, minimum height=1.8cm, align=center, font=\footnotesize\bfseries},
-    c4actor/.style={rectangle, rounded corners=4pt, draw=escomazul, fill=escomazul!10, thick, minimum width=3.3cm, minimum height=1.2cm, align=center, font=\scriptsize\bfseries},
-    c4dev/.style={rectangle, rounded corners=2pt, draw=black!70, fill=grisclaro, thick, minimum width=3.3cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
-    c4arrow/.style={-{Stealth[length=2.3mm]}, thick, draw=black!80}
-]
-    \node[c4sist] (rave) {SISTEMA RAVE\\{\normalfont\scriptsize [Sistema de Software]}\\Guarda entradas/salidas, lee placas (OCR),\\revisa coincidencias y lanza alertas};
-
-    \node[c4actor, above left=0.7cm and 1.8cm of rave] (est) {Alumno\\{\normalfont\tiny [Actor Primario]}};
-    \node[c4actor, above right=0.7cm and 1.8cm of rave] (gua) {Guardia de Seguridad\\{\normalfont\tiny [Actor Primario]}};
-    \node[c4actor, below right=0.7cm and 1.8cm of rave] (adm) {Administrador\\{\normalfont\tiny [Actor Primario]}};
-    \node[c4dev, below left=0.7cm and 1.8cm of rave] (hw) {Lector de Barras y Cámara HD\\{\normalfont\tiny [Actores Secundarios / Equipo]}};
-
-    \draw[c4arrow] (est) -- node[above, sloped, font=\tiny]{Pide entrada o salida} (rave);
-    \draw[c4arrow] (hw) -- node[below, sloped, font=\tiny]{Manda boleta y foto de moto} (rave);
-    \draw[c4arrow, <->] (rave) -- node[above, sloped, font=\tiny]{Muestra alertas / Recibe decisión} (gua);
-    \draw[c4arrow, <->] (rave) -- node[below, sloped, font=\tiny]{Historial y correcciones} (adm);
-\end{tikzpicture}
+\includegraphics[width=0.8\textwidth]{diagramas/DigContx.jpeg}
 \caption{Diagrama de Contexto del Sistema (C4 Nivel 1) para RAVE.}
 \end{figure}
 
