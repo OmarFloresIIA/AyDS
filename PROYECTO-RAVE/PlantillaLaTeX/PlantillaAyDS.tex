@@ -845,45 +845,12 @@ Usando el \textbf{Análisis de Robustez} de Doug Rosenberg y Matt Stephens (\tex
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    actor/.style={rectangle, rounded corners=2pt, draw=black!80, fill=grisclaro, thick, minimum width=2.2cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
-    bound/.style={rectangle, rounded corners=4pt, draw=escomazul, fill=escomazul!10, thick, minimum width=2.8cm, minimum height=0.9cm, align=center, font=\scriptsize},
-    ctrl/.style={rectangle, rounded corners=8pt, draw=ipnguinda, fill=ipnguinda!12, thick, minimum width=3.0cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
-    ent/.style={rectangle, draw=verdeok!80!black, fill=verdeok!10, thick, minimum width=2.7cm, minimum height=0.85cm, align=center, font=\scriptsize},
-    flujo/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
-]
-    % Actores
-    \node[actor] (est) at (-5.6, 1.8) {Alumno};
-    \node[actor] (gua) at (-5.6, -1.2) {Guardia Seguridad};
-
-    % Boundaries
-    \node[bound] (b_qr) at (-2.3, 2.5) {<<boundary>>\\InterfazLectorBarras};
-    \node[bound] (b_cam) at (-2.3, 1.0) {<<boundary>>\\InterfazCamaraHD};
-    \node[bound] (b_ui) at (-2.3, -1.2) {<<boundary>>\\PantallaCasetaUI};
-
-    % Controllers
-    \node[ctrl] (c_acc) at (1.8, 1.0) {<<control>>\\ControladorAccesoRAVE};
-    \node[ctrl] (c_ocr) at (1.8, 2.6) {<<control>>\\ServicioReconocedorOCR};
-    \node[ctrl] (c_ale) at (1.8, -1.2) {<<control>>\\GestorResolucionAlerta};
-
-    % Entities
-    \node[ent] (e_reg) at (6.0, 1.8) {<<entity>>\\RegistroAcceso};
-    \node[ent] (e_inc) at (6.0, -0.8) {<<entity>>\\IncidenciaAlerta};
-
-    % Conexiones válidas ECB
-    \draw[flujo] (est) -- (b_qr);
-    \draw[flujo] (est) -- (b_cam);
-    \draw[flujo] (b_qr) -- (c_acc);
-    \draw[flujo] (b_cam) -- (c_ocr);
-    \draw[flujo] (c_ocr) -- (c_acc);
-    \draw[flujo, <->] (c_acc) -- (e_reg);
-    \draw[flujo] (c_acc) -- (c_ale);
-    \draw[flujo] (c_ale) -- (e_inc);
-    \draw[flujo, <->] (c_ale) -- (b_ui);
-    \draw[flujo] (c_acc) -- (b_ui);
-    \draw[flujo, <->] (gua) -- (b_ui);
-\end{tikzpicture}
-\caption{Diagrama de Análisis de Robustez (ECB: \texttt{<<boundary>>}, \texttt{<<control>>}, \texttt{<<entity>>}).}
+\includegraphics[width=0.8\textwidth]{diagramas/RegEntrada.jpg}
+\caption{Diagrama de análisis de robustez del caso de uso Registrar entrada.}
+\includegraphics[width=0.8\textwidth]{diagramas/RegSalida.jpg}
+\caption{Diagrama de análisis de robustez del caso de uso Registrar salida.}
+\includegraphics[width=0.8\textwidth]{diagramas/GenAlerta.jpg}
+\caption{Diagrama de análisis de robustez del caso de uso Generar y atender alerta.}
 \end{figure}
 
 \subsection{Modelo de interacción/dinámico}
@@ -938,23 +905,8 @@ A partir del análisis de robustez presentamos dos diagramas UML 2.0 equivalente
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    obj/.style={rectangle, draw=escomazul, fill=grisclaro, thick, minimum width=3.2cm, minimum height=0.8cm, align=center, font=\scriptsize\bfseries},
-    link/.style={thick, draw=black!80}
-]
-    \node[obj] (ui) at (0, 2.0) {:PantallaCasetaUI};
-    \node[obj] (ctrl) at (5.5, 2.0) {:ControladorAccesoRAVE};
-    \node[obj] (ocr) at (11.0, 2.0) {:ReconocedorOCR};
-    \node[obj] (repo) at (5.5, -0.6) {:RepositorioHibridoSQLite};
-
-    \draw[link] (ui) -- node[above, font=\tiny]{1: registrar\_salida(cod, img) $\rightarrow$}
-                        node[below, font=\tiny]{$\leftarrow$ 4: notificarEstado(reg)} (ctrl);
-    \draw[link] (ctrl) -- node[above, font=\tiny]{2: extraer\_placa(img) $\rightarrow$}
-                          node[below, font=\tiny]{$\leftarrow$ 2.1: ResultadoOCR} (ocr);
-    \draw[link] (ctrl) -- node[right, font=\tiny, align=left]{3: obtener\_ultimo\_movimiento(boleta) $\downarrow$\\3.1: guardar(reg) $\downarrow$} (repo);
-    \draw[link] (ui.south) |- node[below, pos=0.7, font=\tiny]{5: actualizar\_resolucion\_manual(id, decision, motivo) $\rightarrow$} (repo.west);
-\end{tikzpicture}
-\caption{Diagrama de Comunicación UML equivalente al Diagrama de Secuencia.}
+\includegraphics[width=0.8\textwidth]{diagramas/DiagDina.png}
+\caption{Diagrama dinámico (C4) del escenario Registrar entrada.}
 \end{figure}
 
 \subsection{Clases de software}
