@@ -565,24 +565,25 @@ Siguiendo lo que pide el curso (\textit{Casos de uso detallados + historias de u
 \end{figure}
 
 \subsection{Modelo de comportamiento}
-El comportamiento paso a paso de RAVE se muestra con dos diagramas UML:
+El comportamiento paso a paso de RAVE se muestra mediante tres \textbf{Diagramas de Actividades UML con carriles (\textit{Swimlanes})} que detallan la interacción entre el alumno, los dispositivos de captura, el sistema y el personal de vigilancia:
 \begin{enumerate}[noitemsep]
-    \item \textbf{Diagrama de Actividades UML con Carriles (\textit{Swimlanes}):} Muestra qué hace el \texttt{Alumno}, el \texttt{Sistema RAVE} y el \texttt{Guardia de Seguridad} durante la salida de una moto.
-    \item \textbf{Diagrama de Máquina de Estados UML:} Muestra por qué estados pasa un \texttt{RegistroAcceso} desde que se escanea la credencial hasta que termina el proceso.
+    \item \textbf{Flujo de entrada de moto:} lectura simultánea de credencial y placa, validación de datos y registro de entrada.
+    \item \textbf{Flujo de salida:} lectura de boleta, comparación contra la entrada abierta y guardado de la salida.
+    \item \textbf{Generación y atención de alertas:} detección de inconsistencias, notificación al guardia y cierre de la alerta.
 \end{enumerate}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{diagramas/dgcomest.jpg}
-\caption{Diagrama de Modelo de comportamiento.}
+\caption{Diagrama de Actividades UML del flujo de entrada de moto.}
 \includegraphics[width=0.8\textwidth]{diagramas/dgcomest1.jpg}
-\caption{Diagrama de Modelo de comportamiento.}
+\caption{Diagrama de Actividades UML del flujo de salida y comparación de registro.}
 \end{figure}
 \pagebreak
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{diagramas/modest2.jpg}
-\caption{Diagrama de Modelo de comportamiento.}
+\caption{Diagrama de Actividades UML para la generación y atención de alertas.}
 \end{figure}
 
 \subsection{Algoritmos}
@@ -757,12 +758,12 @@ Para cumplir con los requerimientos funcionales (\texttt{RF-01} a \texttt{RF-08}
 \end{figure}
 
 \subsection{Modelo de objetos}
-Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con UML}, Cap. 4), el \textbf{Diagrama de Objetos UML} muestra una foto exacta del sistema a las $14\text{:}35\text{:}12$ del 12 de noviembre de 2026: el alumno con boleta \texttt{2023630145} intenta salir con una moto cuya placa (\texttt{X99ZZZ}) no coincide con la que registró al entrar a las 07:12:04 (\texttt{M78KLP}), lo que crea una alerta para que la atienda el guardia en turno:
+Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con UML}, Cap. 4), el \textbf{Diagrama de Objetos UML} muestra una instantánea concreta del sistema el 21 de noviembre de 2026: la alumna Ana López (boleta \texttt{2023630145}) registró la entrada de su moto con placa \texttt{ABC123} a las 08:15 (\texttt{id\_registro = 15}) mediante el lector de credenciales, y al cierre de la jornada (22:00) se genera una alerta en estado \texttt{PENDIENTE} (\texttt{id\_alerta = 3}) asignada al guardia Carlos Ruiz para su revisión:
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{diagramas/Mod obj.jpg}
-\caption{Diagrama de Objetos UML (ejemplo real cuando la placa de salida no coincide con la de entrada).}
+\caption{Diagrama de Objetos UML (ejemplo de entrada registrada y alerta pendiente asignada al guardia).}
 \end{figure}
 
 \subsection{Modelo de robustez}
@@ -779,7 +780,7 @@ Usando el \textbf{Análisis de Robustez} de Doug Rosenberg y Matt Stephens (\tex
 \end{figure}
 
 \subsection{Modelo de interacción/dinámico}
-A partir del análisis de robustez presentamos dos diagramas UML 2.0 equivalentes para el caso clave \texttt{CU-02 / CU-03 (Salida y Atención de Alertas)}: el \textbf{Diagrama de Secuencia UML} (muestra el orden de llamadas en el tiempo) y el \textbf{Diagrama de Comunicación UML} (muestra los enlaces entre objetos con los mensajes numerados):
+A partir del análisis de robustez presentamos dos vistas complementarias de interacción: el \textbf{Diagrama de Secuencia UML} (muestra el orden cronológico de llamadas y decisiones durante la salida y atención de alertas en \texttt{CU-02 / CU-03}) y el \textbf{Diagrama Dinámico C4} (muestra el flujo numerado de mensajes entre actores, dispositivos y el sistema durante el registro de entrada):
 
 \begin{figure}[H]
 \centering
