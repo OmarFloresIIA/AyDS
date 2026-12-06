@@ -780,54 +780,7 @@ Usando el \textbf{Análisis de Robustez} de Doug Rosenberg y Matt Stephens (\tex
 \end{figure}
 
 \subsection{Modelo de interacción/dinámico}
-A partir del análisis de robustez presentamos dos vistas complementarias de interacción: el \textbf{Diagrama de Secuencia UML} (muestra el orden cronológico de llamadas y decisiones durante la salida y atención de alertas en \texttt{CU-02 / CU-03}) y el \textbf{Diagrama Dinámico C4} (muestra el flujo numerado de mensajes entre actores, dispositivos y el sistema durante el registro de entrada):
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    part/.style={rectangle, draw=escomazul, fill=escomazul!10, thick, minimum width=2.2cm, minimum height=0.7cm, align=center, font=\tiny\bfseries},
-    vida/.style={dashed, thick, draw=gray!80!black},
-    msg/.style={-{Stealth[length=2mm]}, thick, draw=black!85},
-    ret/.style={-{Stealth[length=2mm]}, dashed, thick, draw=ipnguinda}
-]
-    % Participantes
-    \node[part] (p1) at (0, 0) {:Alumno /\\LectorBarras};
-    \node[part] (p2) at (2.8, 0) {:PantallaCasetaUI\\<<boundary>>};
-    \node[part] (p3) at (5.8, 0) {:ControladorAcceso\\<<control>>};
-    \node[part] (p4) at (8.8, 0) {:ReconocedorOCR\\<<control>>};
-    \node[part] (p5) at (11.7, 0) {:RepositorioSQLite\\<<entity>>};
-
-    % Líneas de vida
-    \draw[vida] (0, -0.35) -- (0, -6.2);
-    \draw[vida] (2.8, -0.35) -- (2.8, -6.2);
-    \draw[vida] (5.8, -0.35) -- (5.8, -6.2);
-    \draw[vida] (8.8, -0.35) -- (8.8, -6.2);
-    \draw[vida] (11.7, -0.35) -- (11.7, -6.2);
-
-    % Mensajes cronológicos
-    \draw[msg] (0, -0.9) -- node[above, font=\tiny]{1: registrar\_salida(cod, img)} (5.8, -0.9);
-    \draw[msg] (5.8, -1.4) -- node[above, font=\tiny]{2: extraer\_placa(img)} (8.8, -1.4);
-    \draw[ret] (8.8, -1.85) -- node[above, font=\tiny]{2.1: ResultadoOCR(placa, conf)} (5.8, -1.85);
-    \draw[msg] (5.8, -2.35) -- node[above, font=\tiny]{3: obtener\_ultimo\_movimiento(boleta)} (11.7, -2.35);
-    \draw[ret] (11.7, -2.8) -- node[above, font=\tiny]{3.1: regEntradaPrevia} (5.8, -2.8);
-
-    % Fragmento combinado alt
-    \draw[thick, draw=ipnguinda] (1.6, -3.15) rectangle (12.4, -5.95);
-    \node[fill=ipnguinda, text=white, font=\tiny\bfseries, anchor=north west] at (1.6, -3.15) {alt};
-    \node[font=\tiny\bfseries, text=verdeok!80!black, anchor=west] at (2.3, -3.35) {[placaSalida == regEntradaPrevia.placa y conf >= 0.90]};
-
-    \draw[msg] (5.8, -3.75) -- node[above, font=\tiny]{4a: guardar(SALIDA, AUTORIZADO\_AUTO)} (11.7, -3.75);
-    \draw[ret] (5.8, -4.15) -- node[above, font=\tiny]{4a.1: mostrarPasoAutorizado()} (2.8, -4.15);
-
-    \draw[dashed, thick, draw=ipnguinda] (1.6, -4.45) -- (12.4, -4.45);
-    \node[font=\tiny\bfseries, text=alerta, anchor=west] at (2.3, -4.65) {[placa diferente o sin entrada previa]};
-
-    \draw[msg] (5.8, -5.05) -- node[above, font=\tiny]{4b: guardar(SALIDA, EN\_ALERTA)} (11.7, -5.05);
-    \draw[ret] (5.8, -5.45) -- node[above, font=\tiny]{4b.1: dispararAlertaModal(evidencia)} (2.8, -5.45);
-    \draw[msg] (2.8, -5.8) -- node[above, font=\tiny]{5: actualizar\_resolucion\_manual(id, decision, motivo)} (11.7, -5.8);
-\end{tikzpicture}
-\caption{Diagrama de Secuencia UML para la revisión de salida y atención de alertas.}
-\end{figure}
+A partir del análisis de robustez se presenta el \textbf{Diagrama Dinámico (Modelo C4)}, que muestra el orden numerado de interacciones entre el alumno, el lector de credenciales, la cámara, el sistema RAVE y la base de datos durante el escenario \texttt{CU-01 (Registrar entrada)}:
 
 \begin{figure}[H]
 \centering
