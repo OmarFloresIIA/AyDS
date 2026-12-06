@@ -348,60 +348,9 @@ Para mostrar las funciones principales del sistema desde el enfoque Orientado a 
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    uc/.style={ellipse, draw=escomazul, fill=escomazul!8, thick, minimum width=3.3cm, minimum height=0.85cm, align=center, font=\scriptsize\bfseries},
-    ucsec/.style={ellipse, draw=ipnguinda, fill=ipnguinda!8, thick, minimum width=3.0cm, minimum height=0.8cm, align=center, font=\scriptsize},
-    actorbox/.style={rectangle, rounded corners=3pt, draw=black!80, fill=grisclaro, thick, minimum width=2.4cm, minimum height=0.8cm, align=center, font=\scriptsize\bfseries},
-    asoc/.style={thick, draw=black!80},
-    dep/.style={-{Stealth[length=2.2mm]}, dashed, thick, draw=ipnguinda}
-]
-    % Casos de uso principales (columna izquierda dentro de la frontera)
-    \node[uc] (cu1) at (0, 3.0) {CU-01 Registrar entrada\\de moto};
-    \node[uc] (cu2) at (0, 1.4) {CU-02 Registrar y revisar\\salida de moto};
-    \node[uc] (cu3) at (0, -0.4) {CU-03 Atender y resolver\\alerta a mano};
-    \node[uc] (cu4) at (0, -2.0) {CU-04 Consultar y corregir\\registros de acceso};
-
-    % Casos incluidos y extendidos (columna derecha dentro de la frontera)
-    \node[ucsec] (cu5) at (4.8, 3.2) {CU-05 Leer credencial\\(código de barras)};
-    \node[ucsec] (cu6) at (4.8, 1.8) {CU-06 Leer placa\\en foto (OCR)};
-    \node[ucsec] (cu7) at (4.8, 0.2) {CU-07 Mandar alerta\\visual y sonora};
-
-    % Rectángulo de Frontera del Sistema
-    \node[draw=ipnguinda, very thick, rounded corners=5pt, fit=(cu1) (cu4) (cu5) (cu7), inner sep=0.45cm, label={[font=\footnotesize\bfseries, text=ipnguinda]above:Frontera del Sistema RAVE (ESCOM-IPN)}] (frontera) {};
-
-    % Actores Primarios (Izquierda)
-    \node[actorbox] (est) at (-4.3, 2.2) {<<actor>>\\Alumno};
-    \node[actorbox] (gua) at (-4.3, 0.1) {<<actor>>\\Guardia Seguridad};
-    \node[actorbox] (adm) at (-4.3, -2.0) {<<actor>>\\Administrador};
-
-    % Actores Secundarios (Derecha)
-    \node[actorbox] (lec) at (8.7, 3.2) {<<actor>>\\Lector de Barras};
-    \node[actorbox] (cam) at (8.7, 1.8) {<<actor>>\\Cámara HD};
-
-    % Asociaciones con actores primarios
-    \draw[asoc] (est.east) -- (cu1.west);
-    \draw[asoc] (est.east) -- (cu2.west);
-    \draw[asoc] (gua.east) -- (cu1.west);
-    \draw[asoc] (gua.east) -- (cu2.west);
-    \draw[asoc] (gua.east) -- (cu3.west);
-    \draw[asoc] (adm.east) -- (cu4.west);
-
-    % Asociaciones con actores secundarios
-    \draw[asoc] (cu5.east) -- (lec.west);
-    \draw[asoc] (cu6.east) -- (cam.west);
-
-    % Relaciones <<include>> y <<extend>>
-    \draw[dep] (cu1.east) -- node[above, sloped, font=\tiny]{<<include>>} (cu5.west);
-    \draw[dep] (cu1.east) -- node[below, sloped, font=\tiny]{<<include>>} (cu6.west);
-    \draw[dep] (cu2.east) -- node[above, sloped, font=\tiny]{<<include>>} (cu5.south west);
-    \draw[dep] (cu2.east) -- node[below, sloped, font=\tiny]{<<include>>} (cu6.west);
-
-    % <<extend>> apunta hacia el caso base
-    \draw[dep] (cu7.west) -- node[above, sloped, font=\tiny]{<<extend>>} (cu1.south east);
-    \draw[dep] (cu7.west) -- node[above, sloped, font=\tiny]{<<extend>>} (cu2.east);
-    \draw[dep] (cu3.east) -- node[below, sloped, font=\tiny]{<<extend>>} (cu7.south west);
-\end{tikzpicture}
+\includegraphics[width=0.78\textwidth]{diagramas/diagrama_casos_uso_rave.png}
 \caption{Diagrama General de Casos de Uso (DCU) en UML del sistema RAVE.}
+\label{fig:dcu_rave}
 \end{figure}
 
 \subsection{Modelo CRC}
@@ -644,40 +593,9 @@ Como hoy el proyecto no cuenta con una cámara física instalada ni con pruebas 
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    node distance=0.55cm and 1.2cm,
-    paso/.style={rectangle, rounded corners=4pt, draw=escomazul, fill=escomazul!8, thick, minimum width=4.4cm, minimum height=0.65cm, align=center, font=\scriptsize},
-    dec/.style={diamond, aspect=2.4, draw=ipnguinda, fill=ipnguinda!10, thick, inner sep=1pt, align=center, font=\tiny\bfseries},
-    ok/.style={rectangle, rounded corners=4pt, draw=verdeok!80!black, fill=verdeok!10, thick, minimum width=3.5cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries},
-    al/.style={rectangle, rounded corners=4pt, draw=alerta, fill=alerta!10, thick, minimum width=3.5cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries},
-    flujo/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
-]
-    \node[circle, fill=black, inner sep=2.2pt] (ini) {};
-    \node[paso, below=0.4cm of ini] (p1) {1. Recibir foto de la moto desde la cámara};
-    \node[paso, below=of p1] (p2) {2. Pasar a escala de grises y quitar ruido (filtro Gaussiano)};
-    \node[paso, below=of p2] (p3) {3. Detectar bordes (Canny) y buscar rectángulo de la placa};
-    \node[paso, below=of p3] (p4) {4. Recortar zona de la placa y mejorar contraste};
-    \node[paso, below=of p4] (p5) {5. Leer caracteres con OCR y limpiar texto (solo A--Z, 0--9)};
-    \node[dec, below=0.6cm of p5] (d1) {¿Se encontró placa y\\confianza $\ge 90\%$?};
-
-    \node[ok, below left=0.7cm and 0.6cm of d1] (resok) {Devolver placa limpia\\y confianza al controlador};
-    \node[al, below right=0.7cm and 0.6cm of d1] (resal) {Marcar BAJA\_CONFIANZA\_OCR\\(pasa a revisión del guardia)};
-
-    \node[circle, draw=black, thick, inner sep=2.8pt, below=1.8cm of d1] (fin) {};
-    \node[circle, fill=black, inner sep=1.6pt] at (fin) {};
-
-    \draw[flujo] (ini) -- (p1);
-    \draw[flujo] (p1) -- (p2);
-    \draw[flujo] (p2) -- (p3);
-    \draw[flujo] (p3) -- (p4);
-    \draw[flujo] (p4) -- (p5);
-    \draw[flujo] (p5) -- (d1);
-    \draw[flujo] (d1) -| node[above, pos=0.25, font=\tiny]{[Sí]} (resok);
-    \draw[flujo] (d1) -| node[above, pos=0.25, font=\tiny]{[No]} (resal);
-    \draw[flujo] (resok) |- (fin);
-    \draw[flujo] (resal) |- (fin);
-\end{tikzpicture}
-\caption{Diagrama de Actividades UML del algoritmo diseñado para el reconocimiento de placas en foto (OCR).}
+\includegraphics[width=0.43\textwidth]{diagramas/flujo_ocr_placa.png}
+\caption{Diagrama de flujo del algoritmo de reconocimiento de placas.}
+\label{fig:flujo_ocr_placa}
 \end{figure}
 
 \begin{lstlisting}[style=pythonstyle, caption={Pseudocódigo del algoritmo de reconocimiento de placas en imagen (diseño para \texttt{IReconocedorOCR}).}]
@@ -714,6 +632,13 @@ FIN
 
 \subsubsection{Algoritmo central de revisión de entradas y salidas}
 En el siguiente pseudocódigo se resume la lógica central (ya programada en \texttt{src/rave\_core.py}) para revisar entradas y salidas, aplicar el mínimo de confianza del OCR y guardar en local:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{diagramas/flujo_movimiento_vehicular.png}
+\caption{Diagrama de flujo del algoritmo central de revisión de entradas y salidas.}
+\label{fig:flujo_movimiento_vehicular}
+\end{figure}
 
 \begin{lstlisting}[style=pythonstyle, caption={Algoritmo principal de revisión de acceso, lectura OCR y guardado local en RAVE.}]
 ALGORITMO ProcesarMovimientoVehicular(codigo_barras, foto_camara, tipo_evento)
@@ -914,71 +839,9 @@ El \textbf{Diagrama de Clases de Software} muestra las clases programadas en Pyt
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    umlclass/.style={rectangle split, rectangle split parts=3, draw=ipnguinda, fill=white, thick, text width=5.6cm, font=\tiny, align=left},
-    rel/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
-]
-    \node[umlclass] (ctrl) at (0, 3.0) {
-        \centering\textbf{ControladorAccesoRAVE}
-        \nodepart{second}
-        + UMBRAL\_CONFIANZA\_OCR : float = 0.90\\
-        - repositorio : RepositorioHibridoSQLite\\
-        - reconocedor : IReconocedorOCR\\
-        - modo\_offline : bool
-        \nodepart{third}
-        + registrar\_entrada(codigo\_barras: str, img: str) : RegistroAcceso\\
-        + registrar\_salida(codigo\_barras: str, img: str) : RegistroAcceso\\
-        + normalizar\_placa(placa: str) : str
-    };
-
-    \node[umlclass] (ocr) at (7.0, 3.0) {
-        \centering\textbf{<<interface>>\\IReconocedorOCR}
-        \nodepart{second}
-        \nodepart{third}
-        + extraer\_placa(ruta\_img: str) : ResultadoOCR
-    };
-
-    \node[umlclass] (cred) at (-5.8, 3.0) {
-        \centering\textbf{ServicioValidacionCredencial}
-        \nodepart{second}
-        + PATRON\_BOLETA : Pattern
-        \nodepart{third}
-        + extraer\_boleta(codigo\_barras: str) : str
-    };
-
-    \node[umlclass] (repo) at (0, -1.2) {
-        \centering\textbf{RepositorioHibridoSQLite}
-        \nodepart{second}
-        - conn : Connection
-        \nodepart{third}
-        - \_crear\_esquema() : void\\
-        + guardar(reg: RegistroAcceso) : RegistroAcceso\\
-        + obtener\_ultimo\_movimiento\_autorizado(b: str) : RegistroAcceso\\
-        + actualizar\_resolucion\_manual(...) : void\\
-        + sincronizar\_pendientes() : int
-    };
-
-    \node[umlclass] (reg) at (7.0, -1.2) {
-        \centering\textbf{RegistroAcceso}
-        \nodepart{second}
-        + id\_registro : Optional[int]\\
-        + boleta : str\\
-        + placa : str\\
-        + tipo\_evento : TipoEvento\\
-        + fecha\_hora : datetime\\
-        + confianza\_ocr : float\\
-        + estado : EstadoMovimiento\\
-        + tipo\_alerta : TipoAlerta\\
-        + sincronizado : bool
-        \nodepart{third}
-    };
-
-    \draw[rel, dashed] (ctrl.west) -- node[above, font=\tiny]{<<usa>>} (cred.east);
-    \draw[rel] (ctrl.east) -- node[above, font=\tiny]{1} (ocr.west);
-    \draw[rel] (ctrl.south) -- node[left, font=\tiny]{1} (repo.north);
-    \draw[rel, dashed] (repo.east) -- node[above, font=\tiny]{<<guarda>>} (reg.west);
-\end{tikzpicture}
-\caption{Diagrama de Clases de Software (C4 Nivel 4 / UML) implementado en \texttt{rave\_core.py}.}
+\includegraphics[width=1.0\textwidth]{diagramas/ClasesDeSW_RAVE.png}
+\caption{Diagrama detallado de clases de software, enumeraciones e implementaciones del sistema RAVE.}
+\label{fig:clases_sw_detalle}
 \end{figure}
 
 \subsection{Definición de componentes de software}
@@ -986,23 +849,18 @@ El \textbf{Diagrama de Componentes UML 2.0} agrupa las clases en piezas independ
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    comp/.style={rectangle, rounded corners=2pt, draw=escomazul, fill=escomazul!8, thick, minimum width=3.5cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
-    paq/.style={rectangle, draw=ipnguinda, dashed, thick, inner sep=0.35cm},
-    con/.style={-{Stealth[length=2.2mm]}, thick, draw=ipnguinda}
-]
-    \node[comp] (ui) at (0, 2.0) {<<component>>\\InterfazCasetaUI};
-    \node[comp] (core) at (5.2, 2.0) {<<component>>\\ControladorAccesoCore};
-    \node[comp] (ocr) at (10.4, 2.0) {<<component>>\\MotorVisionOCR};
-    \node[comp] (qr) at (0, -0.4) {<<component>>\\DecodificadorCredencial};
-    \node[comp] (db) at (5.2, -0.4) {<<component>>\\PersistenciaHibridaSync};
+\includegraphics[width=0.95\textwidth]{diagramas/ComponentesRAVE.png}
+\caption{Diagrama detallado de componentes, interfaces y dependencias del sistema RAVE.}
+\label{fig:componentes_rave_detalle}
+\end{figure}
 
-    \draw[con] (ui) -- node[above, font=\tiny]{IControlAcceso} (core);
-    \draw[con] (core) -- node[above, font=\tiny]{IReconocedorOCR} (ocr);
-    \draw[con] (core) -- node[above, sloped, font=\tiny]{IValidadorBoleta} (qr);
-    \draw[con] (core) -- node[right, font=\tiny]{IRepositorioAcceso} (db);
-\end{tikzpicture}
-\caption{Diagrama de Componentes de Software (UML 2.0 / C4 Nivel 3) del sistema RAVE.}
+\subsubsection{Diagrama de Paquetes UML}
+El Diagrama de Paquetes agrupa las clases en los paquetes lógicos de la arquitectura en capas de la sección 4.1 y muestra sus dependencias. Hoy todas las clases viven en el módulo \texttt{rave\_core.py}; los paquetes son una agrupación lógica que guía la futura separación en archivos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{diagramas/PaquetesRave.png}
+\caption{Diagrama de Paquetes UML de RAVE.}
 \end{figure}
 
 \subsection{Modelo de despliegue}
@@ -1010,35 +868,9 @@ El \textbf{Diagrama de Despliegue UML} muestra la distribución física \textbf{
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    nodo/.style={rectangle, draw=ipnguinda, fill=grisclaro, very thick, minimum width=4.4cm, minimum height=2.6cm, align=left, font=\scriptsize},
-    perif/.style={rectangle, draw=escomazul, fill=white, thick, minimum width=3.4cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
-    red/.style={thick, draw=black!80, <->}
-]
-    \node[perif] (lec) at (-5.2, 1.0) {<<device>>\\Lector de Código de Barras\\{\normalfont\tiny [USB HID]}};
-    \node[perif] (cam) at (-5.2, -1.0) {<<device>>\\Cámara HD Carril\\{\normalfont\tiny [RTSP / USB 3.0]}};
-
-    \node[nodo] (pc) at (0.2, 0) {
-        \textbf{<<device>> Computadora Caseta ESCOM}\\
-        \textit{<<execution environment>> Python 3.11}\\[0.1cm]
-        $\bullet$ \texttt{<<artifact>> rave\_core.py}\\
-        $\bullet$ \texttt{<<artifact>> ocr\_engine.onnx}\\
-        $\bullet$ \texttt{<<artifact>> cache\_local.sqlite}
-    };
-
-    \node[nodo] (srv) at (6.2, 0) {
-        \textbf{<<device>> Servidor Central ESCOM}\\
-        \textit{<<execution environment>> Linux / Docker}\\[0.1cm]
-        $\bullet$ \texttt{<<artifact>> api\_sync\_rave.py}\\
-        $\bullet$ \texttt{<<artifact>> PostgreSQL 16 (bd\_rave)}\\
-        $\bullet$ \texttt{<<artifact>> Carpeta de Fotos}
-    };
-
-    \draw[red] (lec.east) -- node[above, sloped, font=\tiny]{<<USB 2.0>>} (pc.west);
-    \draw[red] (cam.east) -- node[below, sloped, font=\tiny]{<<RTSP / USB>>} (pc.west);
-    \draw[red] (pc.east) -- node[above, font=\tiny]{<<LAN Ethernet>>} node[below, font=\tiny]{HTTPS / TLS 1.3} (srv.west);
-\end{tikzpicture}
-\caption{Diagrama de Despliegue Físico UML del sistema RAVE en la caseta de ESCOM.}
+\includegraphics[width=0.95\textwidth]{diagramas/despliegue_rave_uml.png}
+\caption{Diagrama de Despliegue UML 2.0 del sistema RAVE en ESCOM-IPN.}
+\label{fig:despliegue_rave}
 \end{figure}
 
 % =========================================================================
