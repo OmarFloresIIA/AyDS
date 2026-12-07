@@ -509,60 +509,6 @@ Siguiendo lo que pide el curso (\textit{Casos de uso detallados + historias de u
 \end{table}
 
 \textbf{Boceto de pantalla (\textit{Wireframe / Mock-up} de la caseta para \texttt{CU-01}, \texttt{CU-02} y \texttt{CU-03}):}
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    ventana/.style={rectangle, rounded corners=3pt, draw=black!80, very thick, fill=white, minimum width=14.8cm, minimum height=6.4cm},
-    barra/.style={rectangle, draw=black!80, fill=ipnguinda, text=white, minimum width=14.8cm, minimum height=0.65cm, font=\scriptsize\bfseries},
-    panel/.style={rectangle, rounded corners=2pt, draw=grisborde, thick, fill=grisclaro, align=left, font=\scriptsize},
-    btnok/.style={rectangle, rounded corners=3pt, draw=verdeok!80!black, fill=verdeok!20, thick, minimum width=3.1cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries},
-    btnden/.style={rectangle, rounded corners=3pt, draw=alerta!80!black, fill=alerta!20, thick, minimum width=3.1cm, minimum height=0.65cm, align=center, font=\scriptsize\bfseries}
-]
-    \node[ventana] (win) at (0,0) {};
-    \node[barra] at (0, 2.87) {RAVE v1.0 --- Pantalla de Caseta ESCOM-IPN \hspace{2.8cm} [Modo: CONECTADO] \hspace{0.5cm} Guardia: Turno Matutino};
-
-    % Panel izquierdo: Evidencia comparativa
-    \node[panel, minimum width=4.3cm, minimum height=2.5cm] at (-4.9, 1.1) {
-        \textbf{FOTO ENTRADA (07:12 h)}\\
-        {[Imagen: ent\_02.jpg]}\\
-        Boleta: \texttt{2023630145}\\
-        Placa Entrada: \textbf{\texttt{M78-KLP}}
-    };
-    \node[panel, minimum width=4.3cm, minimum height=2.5cm] at (-0.2, 1.1) {
-        \textbf{FOTO SALIDA ACTUAL (14:35 h)}\\
-        {[Imagen: sal\_02.jpg]}\\
-        Confianza OCR: \textbf{94.0\%}\\
-        Placa Leída: \textcolor{alerta}{\textbf{\texttt{X99-ZZZ}}}
-    };
-
-    % Panel derecho: Alerta y Resolución en <= 3 clics (RNF-05)
-    \node[rectangle, rounded corners=3pt, draw=alerta, very thick, fill=alerta!8, minimum width=4.8cm, minimum height=5.0cm, align=left, font=\scriptsize] at (4.7, -0.15) {
-        \textcolor{alerta}{\textbf{¡ALERTA ACTIVA!}}\\
-        \textbf{Tipo:} \texttt{DISCREPANCIA\_PLACA}\\
-        La placa de salida (\texttt{X99ZZZ}) NO\\
-        coincide con la de entrada (\texttt{M78KLP}).\\[0.2cm]
-        \textbf{Clic 1 --- Motivo:}\\
-        \texttt{[v] Error lectura / Placa sucia}\\
-        \texttt{[ ] Mostró tarjeta de circulación}\\
-        \texttt{[ ] Intento no autorizado (Detener)}\\[0.15cm]
-        \textbf{Clic 2 (Opcional) --- Corregir placa:}\\
-        \texttt{[ M78KLP \hspace{1.8cm} ]}\\[0.2cm]
-        \textbf{Clic 3 --- Decisión del Guardia:}
-    };
-
-    \node[btnok, minimum width=2.1cm] at (3.55, -2.1) {AUTORIZAR};
-    \node[btnden, minimum width=2.1cm] at (5.85, -2.1) {DENEGAR};
-
-    % Bitácora inferior
-    \node[panel, minimum width=9.0cm, minimum height=2.1cm] at (-2.55, -1.6) {
-        \textbf{Últimos movimientos en caseta:}\\
-        \texttt{14:34:10 | 2021630412 | K45RTY | SALIDA  | AUTORIZADO\_AUTO (1.4s)}\\
-        \texttt{14:32:55 | 2024630089 | G19BMX | ENTRADA | AUTORIZADO\_AUTO (1.6s)}\\
-        \texttt{14:30:12 | 2022630771 | P88JKL | ENTRADA | AUTORIZADO\_MANUAL}
-    };
-\end{tikzpicture}
-\caption{Boceto de pantalla (\textit{Mock-up}) de la caseta para atender alertas en $\le 3$ clics (\texttt{RNF-05}).}
-\end{figure}
 
 \subsection{Modelo de comportamiento}
 El comportamiento paso a paso de RAVE se muestra mediante tres \textbf{Diagramas de Actividades UML con carriles (\textit{Swimlanes})} que detallan la interacción entre el alumno, los dispositivos de captura, el sistema y el personal de vigilancia:
@@ -713,49 +659,6 @@ Usando un diagrama de flujo de pantallas (\textit{User Interface Flow Diagram}),
 \guia{En diseño se transforma lo comprendido en el análisis en una propuesta de solución técnica.}
 
 \subsection{Definición del estilo arquitectónico}
-Para cumplir con los requerimientos funcionales (\texttt{RF-01} a \texttt{RF-08}) y sobre todo con las metas de tiempo menor a $2.5\text{ s}$ (\texttt{RNF-01}), precisión OCR de al menos $90\%$ (\texttt{RNF-02}) y trabajo sin red (\texttt{RNF-06}), elegimos una \textbf{Arquitectura en Capas con respaldo local (\textit{Layered Architecture + Offline-First Repository Pattern})}, tomando como base a Bruegge y Dutoit (\textit{Object-Oriented Software Engineering Using UML, Patterns, and Java}, Cap. 6) y el Nivel 2 (Contenedores) del \textbf{Modelo C4}.
-
-\textbf{Por qué elegimos esta arquitectura:}
-\begin{enumerate}[noitemsep]
-    \item \textbf{Separación clara de tareas (ECB):} Mantiene aparte las pantallas (\textit{Capa de Presentación}), las reglas de revisión (\textit{Capa de Control}) y los detalles del lector OCR o la base de datos (\textit{Capa de Servicios y Persistencia}). Gracias a la interfaz \texttt{IReconocedorOCR}, hoy el prototipo trabaja con un simulador de OCR y más adelante se podrá conectar una cámara real sin cambiar la lógica principal.
-    \item \textbf{Procesamiento directo en la caseta (\textit{Edge Computing}):} Cuando se integre la cámara, tomar la foto y leer la placa en la misma computadora de la caseta evitará mandar video pesado por la red de la escuela, ayudando a responder en $\le 2.5\text{ s}$ (\texttt{RNF-01}).
-    \item \textbf{Respaldo ante caídas de red (\texttt{RNF-06}):} La capa de datos contempla escribir en el servidor central PostgreSQL cuando haya conexión y usar la base local SQLite (ya funcionando en el prototipo) si se va la red.
-\end{enumerate}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    capa/.style={rectangle, rounded corners=3pt, draw=escomazul, fill=escomazul!8, thick, minimum width=13.6cm, minimum height=1.15cm, align=center, font=\scriptsize\bfseries},
-    submod/.style={rectangle, rounded corners=2pt, draw=ipnguinda, fill=white, thick, minimum width=3.8cm, minimum height=0.65cm, align=center, font=\tiny\bfseries},
-    dep/.style={-{Stealth[length=2.2mm]}, thick, draw=ipnguinda}
-]
-    \node[capa] (c1) at (0, 3.6) {};
-    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.6, 3.9) {1. Capa de Presentación (Boundary / UI)};
-    \node[submod] at (-1.8, 3.45) {VistaMonitorCasetaUI};
-    \node[submod] at (3.2, 3.45) {VistaPanelAdminUI};
-
-    \node[capa] (c2) at (0, 1.9) {};
-    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.3, 2.2) {2. Capa de Control y Lógica de Aplicación};
-    \node[submod] at (-2.4, 1.75) {ControladorAccesoRAVE};
-    \node[submod] at (1.8, 1.75) {ServicioValidacionCredencial};
-    \node[submod, minimum width=2.6cm] at (5.3, 1.75) {GestorAlertas};
-
-    \node[capa] (c3) at (0, 0.2) {};
-    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.1, 0.5) {3. Capa de Servicios y Adaptadores};
-    \node[submod] at (-2.2, 0.05) {AdaptadorLectorBarras (USB HID)};
-    \node[submod] at (2.8, 0.05) {MotorReconocimientoOCR (OpenCV/EasyOCR)};
-
-    \node[capa] (c4) at (0, -1.5) {};
-    \node[font=\scriptsize\bfseries, text=escomazul] at (-4.2, -1.2) {4. Capa de Datos Híbrida y Entidades};
-    \node[submod] at (-2.2, -1.65) {RepositorioHibridoSQLite (Local)};
-    \node[submod] at (2.8, -1.65) {ClienteSincronizacionPostgreSQL};
-
-    \draw[dep] (c1.south) -- (c2.north);
-    \draw[dep] (c2.south) -- (c3.north);
-    \draw[dep] (c3.south) -- (c4.north);
-\end{tikzpicture}
-\caption{Diagrama de la Arquitectura en 4 Capas del sistema RAVE.}
-\end{figure}
 
 \subsection{Modelo de objetos}
 Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con UML}, Cap. 4), el \textbf{Diagrama de Objetos UML} muestra una instantánea concreta del sistema el 21 de noviembre de 2026: la alumna Ana López (boleta \texttt{2023630145}) registró la entrada de su moto con placa \texttt{ABC123} a las 08:15 (\texttt{id\_registro = 15}) mediante el lector de credenciales, y al cierre de la jornada (22:00) se genera una alerta en estado \texttt{PENDIENTE} (\texttt{id\_alerta = 3}) asignada al guardia Carlos Ruiz para su revisión:
