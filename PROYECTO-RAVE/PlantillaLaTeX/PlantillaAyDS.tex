@@ -669,9 +669,59 @@ Con un diagrama de flujo de pantallas, se muestran las ventanas de RAVE y cómo 
 % SECCIÓN 4: MODELO DE DISEÑO
 % =========================================================================
 \section{Modelo de diseño}
-\guia{En diseño se transforma lo comprendido en el análisis en una propuesta de solución técnica.}
 
 \subsection{Definición del estilo arquitectónico}
+Siguiendo el Capítulo 6 de Bruegge y Dutoit (\textit{Object-Oriented Software Engineering Using UML, Patterns, and Java}), se compararon los estilos arquitectónicos más comunes contra las necesidades reales de RAVE: una sola caseta con una computadora, un presupuesto nulo para equipo, una respuesta menor a 2.5 s (RNF-01), operación sin red (RNF-06) y la necesidad de cambiar el simulador de OCR por un motor real sin reescribir las reglas de negocio.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.1cm} X >{\centering\arraybackslash}p{2.1cm}}
+\toprule
+\rowcolor{grisclaro} Estilo evaluado & Ventajas y limitaciones para RAVE & Decisión \\
+\midrule
+Capas (\textit{Layered}) & Separa pantalla, reglas, servicios y datos; permite cambiar una capa sin tocar las demás y probar la lógica sin cámara (RNF-01, RNF-06). & \textcolor{verdeok}{\textbf{Elegido (principal)}} \\
+Cliente/servidor (2 niveles) & Útil para subir los registros al servidor PostgreSQL de ESCOM, pero hoy no hay servidor ni red garantizada. & \textcolor{escomazul}{\textbf{Elegido (sólo sincronización)}} \\
+MVC & Pensado para interfaces con muchas vistas sobre el mismo modelo; RAVE sólo tiene dos pantallas (caseta y administración). & Absorbido por la capa de Presentación \\
+Tubería y filtros (\textit{Pipe and Filter}) & Encaja con el flujo del OCR (grises $\rightarrow$ bordes $\rightarrow$ recorte $\rightarrow$ texto), pero no con las reglas que consultan historial. & Sólo dentro del módulo OCR \\
+Microservicios / basado en eventos & Exceso de infraestructura para una caseta, un equipo de cuatro personas y sin presupuesto. & Descartado \\
+\bottomrule
+\end{tabularx}
+\caption{Estilos arquitectónicos considerados para RAVE.}
+\label{tab:estilos_arq}
+\end{table}
+
+\textbf{Estilo de referencia elegido:} \textbf{Arquitectura en capas (\textit{Layered Architecture}) de cinco paquetes}, con una \textbf{capa de Dominio transversal} y \textbf{cliente/servidor de dos niveles} únicamente para la sincronización con el servidor central. La capa de Servicios se acopla mediante la interfaz \texttt{IReconocedorOCR}, lo que sigue el principio de inversión de dependencias: el controlador depende de la interfaz y no del motor concreto. El Diagrama del Estilo Arquitectónico se muestra en la Figura~\ref{fig:estilo_arquitectonico}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{diagramas/Reque.jpeg}
+\caption{Diagrama del Estilo Arquitectónico de RAVE: arquitectura en capas con Dominio transversal y sincronización cliente/servidor.}
+\label{fig:estilo_arquitectonico}
+\end{figure}
+
+\textbf{Responsabilidad de cada capa.} Cada capa sólo puede llamar a la que tiene debajo (o al Dominio), lo que mantiene bajo el acoplamiento:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Presentación:} pantallas de caseta (alertas visuales y sonoras, decisión del guardia en máximo 3 clics, RNF-05) y panel de administración (RF-06, RF-07). No contiene reglas de negocio.
+    \item \textbf{Control:} \texttt{ControladorAccesoRAVE} coordina CU-01, CU-02 y CU-03 y aplica RN-01 a RN-05; \texttt{ServicioValidacionCredencial} valida el formato de la boleta (RF-01).
+    \item \textbf{Servicios:} lectura de placa detrás de la interfaz \texttt{IReconocedorOCR}. Hoy se usa \texttt{SimuladorOCRFijo}; el motor real (OpenCV/EasyOCR) se conecta después sin modificar el controlador (RF-02, RNF-02).
+    \item \textbf{Datos:} \texttt{RepositorioHibridoSQLite} guarda en SQLite local y marca los registros pendientes; el cliente de sincronización subirá los pendientes al servidor central cuando regrese la red (RF-03, RF-08, RNF-06).
+    \item \textbf{Dominio:} clases y enumeraciones compartidas por todas las capas (\texttt{RegistroAcceso}, \texttt{ResultadoOCR}, \texttt{TipoEvento}, \texttt{EstadoMovimiento}, \texttt{TipoAlerta}).
+\end{itemize}
+
+\textbf{Decisiones de desarrollo que justifican el estilo.}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Modificabilidad:} cambiar el simulador por el OCR real sólo afecta a la capa de Servicios.
+    \item \textbf{Facilidad de prueba:} las seis pruebas de aceptación (PA-01 a PA-06) corren sin cámara porque el controlador recibe el OCR por interfaz.
+    \item \textbf{Rendimiento:} las capas se ejecutan en un solo proceso Python en la computadora de la caseta, sin llamadas de red en el camino crítico, lo que ayuda a cumplir los 2.5 s de RNF-01.
+    \item \textbf{Disponibilidad sin red:} la capa de Datos decide si guarda en el servidor o en SQLite local, de modo que la caseta nunca se detiene.
+    \item \textbf{Costo y alcance:} no requiere servidores ni infraestructura adicional, acorde con RX-02.
+\end{itemize}
+
+\textbf{Estado actual:} todas las clases viven hoy en el módulo \texttt{rave\_core.py}; las capas son una agrupación lógica (ver Diagrama de Paquetes, sección 4.6.1) que guía su futura separación en archivos. Los componentes con borde punteado están diseñados pero aún no implementados.
+
 
 \subsection{Modelo de objetos}
 Siguiendo a Weitzenfeld (\textit{Ingeniería de Software Orientada a Objetos con UML}, Cap. 4), el \textbf{Diagrama de Objetos UML} muestra una instantánea concreta del sistema el 21 de noviembre de 2026: la alumna Ana López (boleta \texttt{2023630145}) registró la entrada de su moto con placa \texttt{ABC123} a las 08:15 (\texttt{id\_registro = 15}) mediante el lector de credenciales, y al cierre de la jornada (22:00) se genera una alerta en estado \texttt{PENDIENTE} (\texttt{id\_alerta = 3}) asignada al policía Carlos Ruiz para su revisión:
