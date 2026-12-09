@@ -71,19 +71,19 @@ class PruebasAceptacionRAVE(unittest.TestCase):
         self.assertEqual(reg_salida.estado, EstadoMovimiento.EN_ALERTA)
         self.assertEqual(reg_salida.tipo_alerta, TipoAlerta.SALIDA_SIN_ENTRADA)
 
-    def test_PA04_alerta_baja_confianza_ocr_y_resolucion_manual_guardia(self) -> None:
-        """PA-04 (RN-04, RF-06, RNF-02): OCR con confianza < 90% dispara revisión del guardia."""
+    def test_PA04_alerta_baja_confianza_ocr_y_resolucion_manual_policia(self) -> None:
+        """PA-04 (RN-04, RF-06, RNF-02): OCR con confianza < 90% dispara revisión del policía."""
         ctrl = ControladorAccesoRAVE(self.repo, SimuladorOCRFijo("M7?-KLP", 0.72))
         reg = ctrl.registrar_entrada("2023630145", "capturas/ent_borrosa.jpg")
 
         self.assertEqual(reg.estado, EstadoMovimiento.EN_ALERTA)
         self.assertEqual(reg.tipo_alerta, TipoAlerta.BAJA_CONFIANZA_OCR)
 
-        # El guardia revisa la foto y autoriza corrigiendo la placa en <= 3 clics
+        # El policía revisa la foto y autoriza corrigiendo la placa en <= 3 clics
         self.repo.actualizar_resolucion_manual(
             id_registro=reg.id_registro,
             autorizado=True,
-            id_guardia="GUARDIA-TURNO-01",
+            id_guardia="POLICIA-TURNO-01",
             motivo="Placa con lodo, revisada con tarjeta de circulación",
             placa_corregida="M78KLP",
         )
@@ -107,6 +107,19 @@ class PruebasAceptacionRAVE(unittest.TestCase):
         """PA-06 (RF-01): Rechazo de código de barras dañado o fuera de formato."""
         with self.assertRaises(ValueError):
             ServicioValidacionCredencial.extraer_boleta("CODIGO_INVALIDO_123")
+
+    def test_PA07_entrada_jdb_y_salida_venus(self) -> None:
+        """PA-07 (Multi-entrada): Entrada por entradaJDB (Juan de Dios Bátiz) y salida válida por entradaV (Venus)."""
+        ctrl_jdb = ControladorAccesoRAVE(self.repo, SimuladorOCRFijo("M78-KLP", 0.96), caseta="entradaJDB")
+        ctrl_v = ControladorAccesoRAVE(self.repo, SimuladorOCRFijo("M78-KLP", 0.95), caseta="entradaV")
+
+        ent = ctrl_jdb.registrar_entrada("2023630145", "capturas/jdb_ent.jpg")
+        sal = ctrl_v.registrar_salida("2023630145", "capturas/v_sal.jpg")
+
+        self.assertEqual(ent.caseta, "entradaJDB")
+        self.assertEqual(sal.caseta, "entradaV")
+        self.assertEqual(sal.estado, EstadoMovimiento.AUTORIZADO_AUTO)
+        self.assertEqual(sal.tipo_alerta, TipoAlerta.NINGUNA)
 
 
 if __name__ == "__main__":

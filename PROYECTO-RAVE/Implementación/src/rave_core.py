@@ -43,6 +43,7 @@ class RegistroAcceso:
     boleta: str
     placa: str
     tipo_evento: TipoEvento
+    caseta: str = "entradaJDB"
     fecha_hora: datetime = field(default_factory=datetime.now)
     confianza_ocr: float = 1.0
     estado: EstadoMovimiento = EstadoMovimiento.AUTORIZADO_AUTO
@@ -89,6 +90,7 @@ class RepositorioHibridoSQLite:
                 boleta TEXT NOT NULL,
                 placa TEXT NOT NULL,
                 tipo_evento TEXT NOT NULL,
+                caseta TEXT NOT NULL DEFAULT 'entradaJDB',
                 fecha_hora TEXT NOT NULL,
                 confianza_ocr REAL NOT NULL,
                 estado TEXT NOT NULL,
@@ -100,6 +102,11 @@ class RepositorioHibridoSQLite:
             )
             """
         )
+        # Migración automática si ya existía una BD sin columna caseta
+        cursor.execute("PRAGMA table_info(registros_acceso)")
+        columnas = {fila[1] for fila in cursor.fetchall()}
+        if "caseta" not in columnas:
+            cursor.execute("ALTER TABLE registros_acceso ADD COLUMN caseta TEXT NOT NULL DEFAULT 'entradaJDB'")
         self.conn.commit()
 
     def guardar(self, reg: RegistroAcceso) -> RegistroAcceso:
@@ -107,15 +114,16 @@ class RepositorioHibridoSQLite:
         cursor.execute(
             """
             INSERT INTO registros_acceso (
-                boleta, placa, tipo_evento, fecha_hora, confianza_ocr,
+                boleta, placa, tipo_evento, caseta, fecha_hora, confianza_ocr,
                 estado, tipo_alerta, ruta_fotografia, id_guardia_resolucion,
                 motivo_resolucion, sincronizado
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 reg.boleta,
                 reg.placa,
                 reg.tipo_evento.value,
+                reg.caseta,
                 reg.fecha_hora.isoformat(),
                 reg.confianza_ocr,
                 reg.estado.value,
@@ -134,7 +142,7 @@ class RepositorioHibridoSQLite:
         cursor = self.conn.cursor()
         cursor.execute(
             """
-            SELECT id_registro, boleta, placa, tipo_evento, fecha_hora,
+            SELECT id_registro, boleta, placa, tipo_evento, caseta, fecha_hora,
                    confianza_ocr, estado, tipo_alerta, ruta_fotografia,
                    id_guardia_resolucion, motivo_resolucion, sincronizado
             FROM registros_acceso
@@ -153,14 +161,15 @@ class RepositorioHibridoSQLite:
             boleta=fila[1],
             placa=fila[2],
             tipo_evento=TipoEvento(fila[3]),
-            fecha_hora=datetime.fromisoformat(fila[4]),
-            confianza_ocr=fila[5],
-            estado=EstadoMovimiento(fila[6]),
-            tipo_alerta=TipoAlerta(fila[7]),
-            ruta_fotografia=fila[8] or "",
-            id_guardia_resolucion=fila[9],
-            motivo_resolucion=fila[10],
-            sincronizado=bool(fila[11]),
+            caseta=fila[4],
+            fecha_hora=datetime.fromisoformat(fila[5]),
+            confianza_ocr=fila[6],
+            estado=EstadoMovimiento(fila[7]),
+            tipo_alerta=TipoAlerta(fila[8]),
+            ruta_fotografia=fila[9] or "",
+            id_guardia_resolucion=fila[10],
+            motivo_resolucion=fila[11],
+            sincronizado=bool(fila[12]),
         )
 
     def actualizar_resolucion_manual(
@@ -219,16 +228,20 @@ class ControladorAccesoRAVE:
         repositorio: RepositorioHibridoSQLite,
         reconocedor: IReconocedorOCR,
         modo_offline: bool = False,
+        caseta: str = "entradaJDB",
     ) -> None:
         self.repositorio = repositorio
         self.reconocedor = reconocedor
         self.modo_offline = modo_offline
+        self.caseta = caseta
 
     @staticmethod
     def normalizar_placa(placa: str) -> str:
         return re.sub(r"[^A-Z0-9]", "", placa.upper())
 
-    def registrar_entrada(self, codigo_barras: str, ruta_imagen: str) -> RegistroAcceso:
+    def registrar_entrada(
+        self, codigo_barras: str, ruta_imagen: str, caseta: Optional[str] = None
+    ) -> RegistroAcceso:
         boleta = ServicioValidacionCredencial.extraer_boleta(codigo_barras)
         res_ocr = self.reconocedor.extraer_placa(ruta_imagen)
         placa_norm = self.normalizar_placa(res_ocr.placa)
@@ -249,6 +262,7 @@ class ControladorAccesoRAVE:
             boleta=boleta,
             placa=placa_norm,
             tipo_evento=TipoEvento.ENTRADA,
+            caseta=caseta or self.caseta,
             confianza_ocr=res_ocr.confianza,
             estado=estado,
             tipo_alerta=alerta,
@@ -257,7 +271,9 @@ class ControladorAccesoRAVE:
         )
         return self.repositorio.guardar(registro)
 
-    def registrar_salida(self, codigo_barras: str, ruta_imagen: str) -> RegistroAcceso:
+    def registrar_salida(
+        self, codigo_barras: str, ruta_imagen: str, caseta: Optional[str] = None
+    ) -> RegistroAcceso:
         boleta = ServicioValidacionCredencial.extraer_boleta(codigo_barras)
         res_ocr = self.reconocedor.extraer_placa(ruta_imagen)
         placa_norm = self.normalizar_placa(res_ocr.placa)
@@ -282,6 +298,7 @@ class ControladorAccesoRAVE:
             boleta=boleta,
             placa=placa_norm,
             tipo_evento=TipoEvento.SALIDA,
+            caseta=caseta or self.caseta,
             confianza_ocr=res_ocr.confianza,
             estado=estado,
             tipo_alerta=alerta,
