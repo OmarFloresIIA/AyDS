@@ -1,6 +1,6 @@
 # Modelo de comportamiento
 
-El comportamiento paso a paso de RAVE se modela mediante tres **Diagramas de Actividades UML con carriles (*Swimlanes*)**:
+El comportamiento paso a paso de RAVE se muestra con tres **Diagramas de Actividades UML con carriles (*Swimlanes*)** que explican qué hace cada participante (el alumno, el lector y la cámara, el sistema y el policía):
 
 ## 1. Flujo de entrada de moto
 ![Diagrama de Actividades - Entrada](../images/actividades-entrada.jpg)

@@ -12,6 +12,7 @@
 \usepackage{xcolor}
 \usepackage{colortbl}
 \usepackage{float}
+\usepackage{subcaption}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{listings}
@@ -326,35 +327,35 @@ Para organizar las entregas del equipo armamos la siguiente lista de pendientes 
 \guia{El análisis ayuda a comprender el problema y describir qué debe hacer el sistema antes de decidir en detalle cómo se construirá.}
 
 \subsection{Modelo de ambiente}
-Usando el \textbf{Modelo C4} de Simon Brown (\textit{System Landscape Diagram}), el Modelo de Ambiente ubica a \textbf{RAVE} dentro de ESCOM-IPN y muestra cómo convive con las credenciales que emite la escuela (DAE/SAES) y el equipo de la caseta:
+El Modelo de Ambiente muestra dónde entra \textbf{RAVE} dentro de ESCOM y cómo trabaja junto con el alumno que presenta su credencial, el policía de la caseta y la cámara y lector de código de barras:
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{diagramas/DigC4.jpeg}
-\caption{Diagrama de Panorama del Sistema (\textit{System Landscape Diagram} --- Modelo C4) en ESCOM.}
+\caption{Modelo de Ambiente de RAVE.}
 \end{figure}
 
 \subsection{Modelo de contexto}
-Siguiendo el Nivel 1 del \textbf{Modelo C4 (\textit{System Context Diagram})}, aquí se marca qué hace \textbf{RAVE} por dentro y qué datos intercambia con las personas y dispositivos que están fuera del programa:
+Aquí se marca qué hace \textbf{RAVE} como sistema y qué datos intercambia con las personas, dispositivos y la base de datos que están fuera del programa:
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{diagramas/DigContx.jpeg}
-\caption{Diagrama de Contexto del Sistema (C4 Nivel 1) para RAVE.}
+\caption{Diagrama de Contexto de RAVE.}
 \end{figure}
 
 \subsection{Características de alto nivel del sistema}
-Para mostrar las funciones principales del sistema desde el enfoque Orientado a Objetos, presentamos el \textbf{Diagrama General de Casos de Uso (DCU) en UML}, con el límite del sistema, los actores primarios a la izquierda, el equipo externo (actores secundarios) a la derecha y las relaciones \texttt{<<include>>} y \texttt{<<extend>>}:
+Para ver las funciones principales del sistema y quién las usa, presentamos el \textbf{Diagrama General de Casos de Uso (DCU) en UML}. En él se marca el límite de RAVE, las personas que lo operan a la izquierda (actores primarios), el equipo de la caseta a la derecha (actores secundarios) y las relaciones \texttt{<<include>>} y \texttt{<<extend>>} entre casos de uso:
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.78\textwidth]{diagramas/diagrama_casos_uso_rave.png}
-\caption{Diagrama General de Casos de Uso (DCU) en UML del sistema RAVE.}
+\caption{Diagrama General de Casos de Uso (DCU) en UML de RAVE.}
 \label{fig:dcu_rave}
 \end{figure}
 
 \subsection{Modelo CRC}
-Usando la técnica de \textbf{Tarjetas CRC (Clase--Responsabilidad--Colaborador)} de Kent Beck, Ward Cunningham y Scott Ambler (\textit{Agile Modeling}), definimos las clases principales del problema, qué deben saber o hacer y con qué otras clases trabajan:
+Con las \textbf{Tarjetas CRC (Clase--Responsabilidad--Colaborador)} de Kent Beck y Ward Cunningham, identificamos las clases principales del problema, qué debe hacer o guardar cada una y con qué otras clases se apoya para lograrlo:
 
 \begin{figure}[H]
 \centering
@@ -363,7 +364,7 @@ Usando la técnica de \textbf{Tarjetas CRC (Clase--Responsabilidad--Colaborador)
 \end{figure}
 
 \subsection{Modelo de Dominio}
-El Modelo de Dominio muestra en un Diagrama de Clases UML los conceptos clave del problema en ESCOM, sus datos principales y cómo se relacionan entre sí (con sus multiplicidades):
+El Modelo de Dominio muestra en un Diagrama de Clases UML los elementos principales del problema en ESCOM (alumno, moto, registro de acceso, alerta, policía, cámara y lector), los datos de cada uno y cómo se relacionan entre sí:
 
 \begin{figure}[H]
 \centering
@@ -372,11 +373,7 @@ El Modelo de Dominio muestra en un Diagrama de Clases UML los conceptos clave de
 \end{figure}
 
 \subsection{Diccionario de datos}
-Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{Software Requirements}, Cap. 13, Fig. 13-4):
-
-\begin{table}[H]
-\centering
-\scriptsize
+Siguiendo el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{Software Requirements}, Cap. 13), se detallan los campos, tipos de dato y reglas de las tablas del Modelo de Dominio:
 
 \begin{table}[H]
 \centering
@@ -384,9 +381,9 @@ Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{
 \begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
 \hline
 \rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Estudiante}} \\ \hline
-\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
-\texttt{PK} & \texttt{boleta} & \texttt{Varchar(10)} & NO & Boleta \\ \hline
---- & \texttt{nombre} & \texttt{Varchar(100)} & NO & Nombre completo del estudiante \\ \hline
+\rowcolor{grisclaro}\textbf{Clave} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{boleta} & \texttt{Varchar(10)} & NO & Boleta única del alumno. \\ \hline
+--- & \texttt{nombre} & \texttt{Varchar(100)} & NO & Nombre completo del alumno. \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -395,10 +392,10 @@ Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{
 \scriptsize
 \begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
 \hline
-\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla Moto}} \\ \hline
-\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
-\texttt{PK} & \texttt{placa} & \texttt{Varchar(10)} & NO & Placa extraida de la foto de la camara \\ \hline
-\texttt{FK} & \texttt{boleta} & \texttt{Varchar(10)} & NO &  \\ \hline
+\rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Moto}} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{placa} & \texttt{Varchar(10)} & NO & Placa sacada de la foto de la cámara (OCR). \\ \hline
+\texttt{FK} & \texttt{boleta} & \texttt{Varchar(10)} & NO & Boleta del alumno dueño de la moto. \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -408,13 +405,13 @@ Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{
 \begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
 \hline
 \rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Registro\_Acceso}} \\ \hline
-\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
-\texttt{PK} & \texttt{Id\_registro} & \texttt{Int} & NO & Identificador del escaneo \\ \hline
-\texttt{FK} & \texttt{boleta} & \texttt{Varchar(10)} & NO & Boleta del estudiante \\ \hline
-\texttt{FK} & \texttt{placa} & \texttt{Varchar(10)} & NO & Número de placa registrada \\ \hline
---- & \texttt{tipo} & \texttt{Varchar(10)} & NO & Solo \texttt{ENTRADA} o \texttt{SALIDA} \\ \hline
---- & \texttt{fecha\_hora} & \texttt{DateTime} & NO & Hora del escaneo \\ \hline
---- & \texttt{ruta\_foto} & \texttt{Varchar(255)} & SI & Ubicación de la foto de la placa \\ \hline
+\rowcolor{grisclaro}\textbf{Clave} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_registro} & \texttt{Int} & NO & Número único del escaneo. \\ \hline
+\texttt{FK} & \texttt{boleta} & \texttt{Varchar(10)} & NO & Boleta del alumno. \\ \hline
+\texttt{FK} & \texttt{placa} & \texttt{Varchar(10)} & NO & Placa registrada en ese paso. \\ \hline
+--- & \texttt{tipo} & \texttt{Varchar(10)} & NO & Solo \texttt{ENTRADA} o \texttt{SALIDA}. \\ \hline
+--- & \texttt{fecha\_hora} & \texttt{DateTime} & NO & Fecha y hora exacta del escaneo. \\ \hline
+--- & \texttt{ruta\_foto} & \texttt{Varchar(255)} & SI & Ruta donde se guarda la foto de la placa. \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -424,11 +421,11 @@ Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{
 \begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
 \hline
 \rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Alerta}} \\ \hline
-\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
-\texttt{PK} & \texttt{Id\_alerta} & \texttt{Int} & NO & Identificador de la alerta \\ \hline
-\texttt{FK} & \texttt{Id\_registro} & \texttt{Int} & NO & Registro de entrada que no tiene salida \\ \hline
---- & \texttt{fecha\_hora} & \texttt{DateTime} & NO & Momento que se generó la alerta \\ \hline
---- & \texttt{estado} & \texttt{Varchar(10)} & NO & Solo \texttt{PENDIENTE} o \texttt{ATENDIDA} \\ \hline
+\rowcolor{grisclaro}\textbf{Clave} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_alerta} & \texttt{Int} & NO & Número único de la alerta. \\ \hline
+\texttt{FK} & \texttt{Id\_registro} & \texttt{Int} & NO & Registro de acceso que generó la alerta. \\ \hline
+--- & \texttt{fecha\_hora} & \texttt{DateTime} & NO & Momento en que saltó la alerta. \\ \hline
+--- & \texttt{estado} & \texttt{Varchar(10)} & NO & Solo \texttt{PENDIENTE} o \texttt{ATENDIDA}. \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -438,12 +435,11 @@ Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{
 \begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
 \hline
 \rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Policias}} \\ \hline
-\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
-\texttt{PK} & \texttt{Id\_policias} & \texttt{Int} & NO & Identificador único del policía \\ \hline
---- & \texttt{nombre} & \texttt{Varchar(100)} & NO & Nombre completo del policía en turno \\ \hline
+\rowcolor{grisclaro}\textbf{Clave} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_policias} & \texttt{Int} & NO & Identificador único del policía. \\ \hline
+--- & \texttt{nombre} & \texttt{Varchar(100)} & NO & Nombre completo del policía en turno. \\ \hline
 \end{tabularx}
 \end{table}
-
 
 \begin{table}[H]
 \centering
@@ -451,16 +447,16 @@ Usando el formato de diccionario de datos de Karl Wiegers y Joy Beatty (\textit{
 \begin{tabularx}{\textwidth}{|p{2.2cm}|p{2.8cm}|p{2.3cm}|c|X|}
 \hline
 \rowcolor{escomazul!15}\multicolumn{5}{|l|}{\textbf{Tabla: Alerta\_Policias}} \\ \hline
-\rowcolor{grisclaro}\textbf{Clave primaria} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
-\texttt{PK} & \texttt{Id\_alerta\_policias} & \texttt{Int} & NO & Policía que la recibió \\ \hline
-\texttt{FK} & \texttt{Id\_alerta} & \texttt{Int} & NO & Alerta policía \\ \hline
-\texttt{FK} & \texttt{fecha\_policias} & \texttt{Int} & NO & Fecha en la que inicio la alerta \\ \hline
+\rowcolor{grisclaro}\textbf{Clave} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Null} & \textbf{Descripción} \\ \hline
+\texttt{PK} & \texttt{Id\_alerta\_policias} & \texttt{Int} & NO & Identificador de la notificación al policía. \\ \hline
+\texttt{FK} & \texttt{Id\_alerta} & \texttt{Int} & NO & Alerta enviada al policía. \\ \hline
+\texttt{FK} & \texttt{Id\_policias} & \texttt{Int} & NO & Policía que recibió la alerta. \\ \hline
+--- & \texttt{fecha\_policias} & \texttt{DateTime} & NO & Fecha y hora en que inició la alerta. \\ \hline
 \end{tabularx}
-\end{table}
 \end{table}
 
 \subsection{Especificación de requerimientos}
-Siguiendo lo que pide el curso (\textit{Casos de uso detallados + historias de usuario + pruebas de aceptación + boceto de pantalla + datos}), detallamos los dos casos de uso centrales de RAVE:
+Siguiendo los elementos vistos en el curso (casos de uso detallados, historias de usuario, pruebas de aceptación, bocetos de pantalla y datos), detallamos los dos casos de uso centrales de RAVE:
 
 \begin{table}[H]
 \centering
@@ -473,13 +469,13 @@ Siguiendo lo que pide el curso (\textit{Casos de uso detallados + historias de u
 \textbf{Precondiciones} & 1. Un Policía ya inició sesión en la computadora de la caseta.\newline 2. El lector de código de barras y la cámara HD están encendidos y conectados. \\ \hline
 \textbf{Postcondiciones (Éxito)} & Se guarda un nuevo \texttt{RegistroAcceso} de tipo \texttt{ENTRADA} con boleta, placa, foto y hora, y se muestra un aviso verde de paso en pantalla. \\ \hline
 \textbf{Flujo Principal (\textit{Camino Feliz})} & \textbf{1. [Alumno]} Pasa su credencial por el lector de código de barras en el carril de entrada.\newline
-\textbf{2. [Sistema --- include CU-05]} Lee el código de barras y revisa que tenga el formato de una boleta de 10 dígitos (\texttt{boleta}).\newline
-\textbf{3. [Sistema --- include CU-06]} Pide una foto a la cámara HD y corre el OCR para sacar la placa (\texttt{placa}) con confianza $\ge 0.90$.\newline
+\textbf{2. [CU-05]} Lee el código de barras y revisa que tenga el formato de una boleta de 10 dígitos (\texttt{boleta}).\newline
+\textbf{3. [CU-06]} Pide una foto a la cámara HD y corre el OCR para sacar la placa (\texttt{placa}) con confianza $\ge 0.90$.\newline
 \textbf{4. [Sistema]} Revisa en la base de datos que esa boleta no tenga ya una \texttt{ENTRADA} abierta sin salida (\texttt{RN-05}).\newline
 \textbf{5. [Sistema]} Guarda el registro como \texttt{ENTRADA} y \texttt{AUTORIZADO\_AUTO}, y muestra el aviso verde \textit{``ENTRADA AUTORIZADA''} en menos de 2.5 segundos. \\ \hline
 \textbf{Flujos Alternos y Errores} & \textbf{2a. Código ilegible o formato incorrecto:} El sistema avisa \textit{``Credencial no reconocida, intente de nuevo''} y pide volver a pasarla (\texttt{PA-06}).\newline
-\textbf{3a. [Extend CU-07] Confianza OCR $< 0.90$ o sin placa (\texttt{RN-04}):} El sistema guarda el registro como \texttt{EN\_ALERTA} (\texttt{BAJA\_CONFIANZA\_OCR}), lanza alerta con sonido y aviso en pantalla y llama a \texttt{CU-03} para que revise el policía (\texttt{PA-04}).\newline
-\textbf{4a. [Extend CU-07] Doble entrada sin salida previa (\texttt{RN-05}):} El sistema marca \texttt{ENTRADA\_DUPLICADA} y pide revisión del policía (\texttt{CU-03}). \\ \hline
+\textbf{3a. [CU-07] Confianza OCR $< 0.90$ o sin placa (\texttt{RN-04}):} El sistema guarda el registro como \texttt{EN\_ALERTA} (\texttt{BAJA\_CONFIANZA\_OCR}), lanza alerta con sonido y aviso en pantalla y llama a \texttt{CU-03} para que revise el policía (\texttt{PA-04}).\newline
+\textbf{4a. [CU-07] Doble entrada sin salida previa (\texttt{RN-05}):} El sistema marca \texttt{ENTRADA\_DUPLICADA} y pide revisión del policía (\texttt{CU-03}). \\ \hline
 \textbf{Pruebas de Aceptación} & \textbf{PA-01 (Caso normal):} \textit{Dado} un alumno con boleta \texttt{2023630145} sin entrada abierta y moto con placa \texttt{M78-KLP} (confianza OCR $0.96$), \textit{Cuando} escanea su credencial al entrar, \textit{Entonces} RAVE guarda \texttt{AUTORIZADO\_AUTO} con placa \texttt{M78KLP} en $< 2.5\text{ s}$.\newline
 \textbf{PA-04 (Baja confianza OCR):} \textit{Dada} una placa con lodo y confianza OCR $0.72$, \textit{Cuando} entra la moto, \textit{Entonces} RAVE activa \texttt{EN\_ALERTA} (\texttt{BAJA\_CONFIANZA\_OCR}) y abre la ventana para que decida el policía. \\ \hline
 \end{tabularx}
@@ -497,33 +493,50 @@ Siguiendo lo que pide el curso (\textit{Casos de uso detallados + historias de u
 \textbf{Precondiciones} & La computadora de la caseta está activa vigilando el carril de salida. \\ \hline
 \textbf{Postcondiciones (Éxito)} & Se guarda la \texttt{SALIDA} revisada contra la entrada previa (o cerrada a mano por el policía con motivo), terminando la estancia de la moto. \\ \hline
 \textbf{Flujo Principal (\textit{Camino Feliz})} & \textbf{1. [Alumno]} Pasa su credencial por el lector de código de barras de salida.\newline
-\textbf{2. [Sistema --- include CU-05 y CU-06]} Lee la \texttt{boleta} y saca por OCR la placa (\texttt{placa}) de la moto con confianza $\ge 0.90$.\newline
+\textbf{2. [CU-05 y CU-06]} Lee la \texttt{boleta} y saca por OCR la placa (\texttt{placa}) de la moto con confianza $\ge 0.90$.\newline
 \textbf{3. [Sistema]} Busca el último paso autorizado de esa \texttt{boleta} y revisa que sea una \texttt{ENTRADA} abierta y que la placa sea exactamente la misma (\texttt{RN-01}).\newline
-\textbf{4. [Sistema]} Guarda el paso como \texttt{SALIDA} en estado \texttt{AUTORIZADO\_AUTO} y muestra en verde las fotos de entrada y salida (\textit{``SALIDA VALIDADA --- COINCIDENCIA EXACTA''}). \\ \hline
-\textbf{Flujos Alternos y Errores} & \textbf{3a. [Extend CU-07 y CU-03] No hay entrada abierta (\texttt{SALIDA\_SIN\_ENTRADA}):} El sistema lanza alerta roja con sonido, muestra \textit{``ALERTA: Boleta sin entrada abierta''} y abre el panel para el policía (\texttt{PA-03}).\newline
-\textbf{3b. [Extend CU-07 y CU-03] La placa al salir NO coincide (\texttt{DISCREPANCIA\_PLACA}):} El sistema lanza alerta crítica roja y sonora, pone lado a lado la placa de entrada y la de salida, y pide decisión del policía en $\le 3$ clics (\texttt{PA-02}). \\ \hline
+\textbf{4. [Sistema]} Guarda el movimiento como \texttt{SALIDA} en estado \texttt{AUTORIZADO\_AUTO} y muestra en verde las fotos de entrada y salida (\textit{``SALIDA VALIDADA --- COINCIDENCIA EXACTA''}). \\ \hline
+\textbf{Flujos Alternos y Errores} & \textbf{3a. [CU-07 y CU-03] No hay entrada abierta (\texttt{SALIDA\_SIN\_ENTRADA}):} El sistema lanza alerta roja con sonido, muestra \textit{``ALERTA: Boleta sin entrada abierta''} y abre el panel para el policía (\texttt{PA-03}).\newline
+\textbf{3b. [CU-07 y CU-03] La placa al salir NO coincide (\texttt{DISCREPANCIA\_PLACA}):} El sistema lanza una alerta roja con sonido, pone lado a lado la placa de entrada y la de salida, y pide decisión del policía en $\le 3$ clics (\texttt{PA-02}). \\ \hline
 \textbf{Pruebas de Aceptación} & \textbf{PA-02 (Placa distinta):} \textit{Dado} que la boleta \texttt{2023630145} entró con placa \texttt{M78KLP}, \textit{Cuando} intenta salir con una moto de placa \texttt{X99ZZZ}, \textit{Entonces} RAVE detiene el paso automático, marca \texttt{DISCREPANCIA\_PLACA} y pide decisión del policía.\newline
 \textbf{PA-03 (Salida sin entrada):} \textit{Dado} que la boleta \texttt{2022630999} no tiene entrada hoy, \textit{Cuando} pasa su credencial para salir, \textit{Entonces} RAVE lanza la alerta \texttt{SALIDA\_SIN\_ENTRADA}. \\ \hline
 \end{tabularx}
 \caption{Especificación detallada del Caso de Uso \texttt{CU-02: Registrar y revisar salida de moto}.}
 \end{table}
 
-\textbf{Boceto de pantalla (\textit{Wireframe / Mock-up} de la caseta para \texttt{CU-01}, \texttt{CU-02} y \texttt{CU-03}):}
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=7.4cm,height=12cm]{diagramas/proy.jpg}
+    \caption{Pantalla principal de alerta en caseta.}
+    \label{fig:mockup_caseta}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=6.23cm,height=12cm]{diagramas/DETMOV.jpg}
+    \caption{Pantalla de detalles del movimiento.}
+    \label{fig:mockup_detmov}
+\end{subfigure}
+\caption{Bocetos de pantalla (\textit{Mock-ups} de la caseta para \texttt{CU-01}, \texttt{CU-02} y \texttt{CU-03}).}
+\label{fig:mockups_caseta}
+\end{figure}
 
 \subsection{Modelo de comportamiento}
-El comportamiento paso a paso de RAVE se muestra mediante tres \textbf{Diagramas de Actividades UML con carriles (\textit{Swimlanes})} que detallan la interacción entre el alumno, los dispositivos de captura, el sistema y el personal de vigilancia:
+El comportamiento paso a paso de RAVE se muestra con tres \textbf{Diagramas de Actividades UML con carriles (\textit{Swimlanes})} que explican qué hace cada participante (el alumno, el lector y la cámara, el sistema y el policía):
 \begin{enumerate}[noitemsep]
-    \item \textbf{Flujo de entrada de moto:} lectura simultánea de credencial y placa, validación de datos y registro de entrada.
-    \item \textbf{Flujo de salida:} lectura de boleta, comparación contra la entrada abierta y guardado de la salida.
-    \item \textbf{Generación y atención de alertas:} detección de inconsistencias, notificación al policía y cierre de la alerta.
+    \item \textbf{Entrada de moto:} lectura simultánea de credencial y placa, revisión de datos y guardado de la entrada.
+    \item \textbf{Salida:} lectura de boleta, comparación contra la entrada abierta y guardado de la salida.
+    \item \textbf{Generación y atención de alertas:} detección de fallos o diferencias, aviso al policía y cierre de la alerta.
 \end{enumerate}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{diagramas/dgcomest.jpg}
-\caption{Diagrama de Actividades UML del flujo de entrada de moto.}
+\caption{Diagrama de Actividades UML de entrada de moto.}
 \includegraphics[width=0.8\textwidth]{diagramas/dgcomest1.jpg}
-\caption{Diagrama de Actividades UML del flujo de salida y comparación de registro.}
+\caption{Diagrama de Actividades UML de salida y comparación de registro.}
 \end{figure}
 \pagebreak
 \begin{figure}[H]
@@ -533,10 +546,10 @@ El comportamiento paso a paso de RAVE se muestra mediante tres \textbf{Diagramas
 \end{figure}
 
 \subsection{Algoritmos}
-A continuación se presentan dos algoritmos complementarios: primero, el \textbf{algoritmo de reconocimiento de placas en imagen (OCR)} (en diagrama de actividades y en pseudocódigo) que define cómo funcionará la lectura de fotos cuando se conecte una cámara real; y segundo, el \textbf{algoritmo principal de revisión de entradas y salidas} que ya corre en nuestro prototipo de Python (actualmente alimentado con un simulador de OCR).
+A continuación se muestran dos algoritmos que se complementan: primero, el \textbf{algoritmo de lectura de placas en foto (OCR)} (diagrama de flujo y pseudocódigo), que explica cómo se leerán las placas cuando se conecte una cámara real; y segundo, el \textbf{algoritmo principal de revisión de entradas y salidas}, que ya funciona en nuestro prototipo de Python (usando por ahora un simulador de OCR).
 
-\subsubsection{Algoritmo de reconocimiento de placas en imagen (OCR)}
-Como hoy el proyecto no cuenta con una cámara física instalada ni con pruebas en campo, se diseña el flujo paso a paso que seguirá el módulo de visión por computadora (\texttt{IReconocedorOCR}) para encontrar la placa en una foto y sacar su texto:
+\subsubsection{Algoritmo de lectura de placas en imagen (OCR)}
+Como hoy el proyecto no tiene una cámara instalada ni pruebas reales, diseñamos paso a paso lo que hará el módulo lector de placas (\texttt{IReconocedorOCR}) para encontrar la placa en una foto y sacar su texto:
 
 \begin{figure}[H]
 \centering
@@ -578,7 +591,7 @@ FIN
 \end{lstlisting}
 
 \subsubsection{Algoritmo central de revisión de entradas y salidas}
-En el siguiente pseudocódigo se resume la lógica central (ya programada en \texttt{src/rave\_core.py}) para revisar entradas y salidas, aplicar el mínimo de confianza del OCR y guardar en local:
+En el siguiente pseudocódigo se resume la lógica principal (ya programada en \texttt{src/rave\_core.py}) para revisar entradas y salidas, comprobar el mínimo de confianza del OCR y guardar los datos en local:
 
 \begin{figure}[H]
 \centering
@@ -643,8 +656,8 @@ INICIO
 FIN
 \end{lstlisting}
 
-\subsection{Flujo de navegación usando la interfaz de usuario}
-Usando un diagrama de flujo de pantallas (\textit{User Interface Flow Diagram}), se muestran las ventanas del sistema y cómo se mueve entre ellas el \texttt{Policía} y el \texttt{Administrador}:
+\subsection{Navegación en la interfaz de usuario}
+Con un diagrama de flujo de pantallas, se muestran las ventanas de RAVE y cómo se mueve entre ellas el \texttt{Policía} (en la caseta de acceso) y el \texttt{Administrador} (en el panel de seguridad):
 
 \begin{figure}[H]
 \centering

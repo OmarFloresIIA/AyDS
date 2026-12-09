@@ -1,8 +1,8 @@
 # Algoritmos
 
-## 1. Algoritmo de reconocimiento de placas en imagen (OCR)
+## 1. Algoritmo de lectura de placas en imagen (OCR)
 
-Diseño algorítmico previsto para conectar en `IReconocedorOCR` cuando se cuente con cámara física:
+Pasos pensados para conectar el módulo lector de placas (`IReconocedorOCR`) cuando se tenga una cámara física instalada:
 
 ![Diagrama de flujo del algoritmo OCR](../images/flujo-ocr-placa.png)
 
@@ -23,6 +23,6 @@ FIN
 
 ## 2. Algoritmo central de revisión de entradas y salidas
 
-Implementado y probado en `Implementación/src/rave_core.py`:
+Lógica principal (ya programada en `Implementación/src/rave_core.py`) para revisar entradas y salidas, comprobar la confianza del OCR y guardar los datos en local:
 
 ![Diagrama de flujo del algoritmo central](../images/flujo-movimiento-vehicular.png)
