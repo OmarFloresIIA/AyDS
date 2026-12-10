@@ -1,12 +1,12 @@
 # Modelo de Robustez
 
-Análisis de Robustez (Rosenberg & Stephens) con objetos de Interfaz (`<<boundary>>`), Control (`<<control>>`) y Entidad (`<<entity>>`):
+Conectamos a los actores con los objetos de **Interfaz (`<<boundary>>`)**, **Control (`<<control>>`)** y **Entidad (`<<entity>>`)**, siguiendo sus reglas (los actores solo hablan con `<<boundary>>` y las entidades solo se conectan mediante `<<control>>`):
 
 ## Registrar entrada
-![Robustez - Registrar entrada](../images/robustez-entrada.jpg)
+![Diagrama de análisis de robustez del caso de uso Registrar entrada](../images/robustez-entrada.jpg)
 
 ## Registrar salida
-![Robustez - Registrar salida](../images/robustez-salida.jpg)
+![Diagrama de análisis de robustez del caso de uso Registrar salida](../images/robustez-salida.jpg)
 
 ## Generar y atender alerta
-![Robustez - Generar y atender alerta](../images/robustez-alerta.jpg)
+![Diagrama de análisis de robustez del caso de uso Generar y atender alerta](../images/robustez-alerta.jpg)

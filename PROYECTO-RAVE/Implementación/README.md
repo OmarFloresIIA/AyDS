@@ -1,6 +1,14 @@
 # 5. Implementación y Pruebas — Proyecto RAVE
 
-Prototipo local del núcleo del sistema **RAVE** hecho en **Python 3.11+**, **SQLite** y **Tkinter** (sin necesidad de página web ni librerías externas).
+**Eq RAVE — Registro de Acceso Vehicular Escolar**  
+**Documento:** Prototipo de Implementación y Pruebas (Python 3.11 + SQLite + Tkinter)
+
+### Historial de revisiones
+
+| Fecha | Versión | Descripción | Autor(es) |
+| --- | :---: | --- | --- |
+| 23/10/2026 | 1.0 | Primera versión del núcleo de dominio y pruebas unitarias básicas (`PA-01` a `PA-06`) con OCR simulado. | Flores Olivares Omar |
+| 10/12/2026 | 2.0 | Versión final con soporte multi-entrada (`entradaJDB` y `entradaV`), prueba `PA-07`, ventana emergente oscura de alertas (`alerta_ui.py`), consultas en terminal y conexión con *Barcode to PC* (`RUN`). | Flores Olivares Omar |
 
 ## Estructura
 
@@ -20,7 +28,7 @@ Implementación/
 
 ## Comandos de prueba (desde `Implementación/`)
 
-### 1. Corre todas las pruebas automáticas en un comando
+### 1. Correr la suite completa de pruebas automáticas
 ```powershell
 python -m unittest discover -s tests -v
 ```
@@ -50,11 +58,15 @@ python consultar_bd.py --entrada entradaV
 python consultar_bd.py --boleta 2021630890
 ```
 
-### 5. Prueba en vivo con *Barcode to PC* (Simulador de Escaner de Código de Barras)
+### 5. Prueba en vivo con *Barcode to PC* (componente `RUN`)
+Configura una sola vez en **Barcode to PC → RUN** (con tiempo de espera `60000` ms):
+```text
+python "C:\Users\omarf\Desktop\ADS\PROYECTO-RAVE\Implementación\procesar_escaneo.py" {{ barcode }}
+```
 - **Primer escaneo:** registra automáticamente tu `ENTRADA` en `entradaJDB` sin abrir ventana.
 - **Segundo escaneo con placa diferente:** ejecuta `python esperar_alerta_vivo.py` en la terminal y vuelve a escanear; se registra la salida por `entradaV` con placa distinta (`X99ZZZ`) y se despliega la ventana oscura del Policía para resolver en máximo 3 clics.
 
-> **Nota:** Al ser un proyecto escolar sin presupuesto para cámaras OCR reales, las pruebas usan `SimuladorOCRFijo` sobre la interfaz `IReconocedorOCR`.
+> **Nota:** Como todavía no tenemos cámaras OCR reales ni presupuesto para equipo de visión, estas pruebas usan `SimuladorOCRFijo` sobre la interfaz `IReconocedorOCR`.
 
 ---
 [⬅️ Volver al README principal](../README.md)

@@ -1,6 +1,14 @@
 # 4. Modelo de Diseño — Proyecto RAVE
 
-Esta carpeta reúne los artefactos del Modelo de Diseño de **RAVE** y sus diagramas en [`images/`](images/).
+**Eq RAVE — Registro de Acceso Vehicular Escolar**  
+**Documento:** Modelo de Diseño (Estilo Arquitectónico, Objetos, Robustez, Dinámico, Clases, Componentes, Paquetes y Despliegue)
+
+### Historial de revisiones
+
+| Fecha | Versión | Descripción | Autor(es) |
+| --- | :---: | --- | --- |
+| 23/10/2026 | 1.0 | Primera versión del documento y bocetos iniciales de diagramas generados con apoyo de IA en código LaTeX (`tikzpicture`). | Flores Olivares Omar, Flores González Carlos Enrique, Camacho Garcia Hanna Jazmín. |
+| 10/12/2026 | 2.0 | Versión final elaborada por el equipo: se mejoró la redacción con lenguaje claro, se sustituyeron los bocetos por diagramas propios hechos en Visual Paradigm y se integraron el prototipo y pruebas en Python y SQLite. | Flores González Carlos Enrique, Camacho Garcia Hanna Jazmín. |
 
 ## Contenido
 
@@ -13,4 +21,4 @@ Esta carpeta reúne los artefactos del Modelo de Diseño de **RAVE** y sus diagr
 - [Modelo de despliegue](secciones/modelo-de-despliegue.md)
 
 ---
-[⬅️ Volver al README principal](../README.md)
+[Volver al README principal](../README.md)

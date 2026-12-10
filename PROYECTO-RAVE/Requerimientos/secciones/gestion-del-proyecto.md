@@ -2,7 +2,7 @@
 
 ## Tablero de requerimientos (*Product Backlog*)
 
-Lista de pendientes ordenada por prioridad con nivel de dificultad del **1 al 5** y trazabilidad hacia los requisitos:
+Para organizar las entregas del equipo armamos la siguiente lista de pendientes ordenada por importancia (**Product Backlog**). Cada tarea tiene un número de dificultad del **1 al 5** (donde 1 es fácil y claro, y 5 es más pesado o con partes por resolver) y está conectada con los requisitos del sistema:
 
 | ID | Historia de Usuario (*Como... Quiero... Para...*) | Prioridad | Dif. (1–5) | Sprint | Requisitos | Avance / Resp. |
 | --- | --- | --- | :---: | --- | --- | --- |

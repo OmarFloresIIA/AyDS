@@ -1,5 +1,5 @@
 # Modelo de objetos
 
-Instantánea concreta del sistema (21 de noviembre de 2026): la alumna Ana López (boleta `2023630145`) registra la entrada de su moto `ABC123` a las 08:15 (`id_registro = 15`) y al cierre de la jornada (22:00) se genera la alerta `id_alerta = 3` en estado `PENDIENTE` asignada al policía Carlos Ruiz.
+El **Diagrama de Objetos UML** muestra una instantánea con datos simulados del sistema el 21 de noviembre de 2026: la alumna Ana López (boleta `2023630145`) registró la entrada de su moto con placa `ABC123` a las 08:15 (`id_registro = 15`) mediante el lector de credenciales, y al cierre de la jornada (22:00) se genera una alerta en estado `PENDIENTE` (`id_alerta = 3`) asignada al policía Carlos Ruiz para su revisión:
 
-![Diagrama de Objetos UML de RAVE](../images/modelo-objetos.jpg)
+![Diagrama de Objetos UML (ejemplo de entrada registrada y alerta pendiente asignada al policía)](../images/modelo-objetos.jpg)

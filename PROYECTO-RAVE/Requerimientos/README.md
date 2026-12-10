@@ -1,6 +1,14 @@
 # 2. Requerimientos — Proyecto RAVE
 
-Esta carpeta reúne la especificación de requerimientos, visión, interesados, actores, reglas del negocio y gestión del *Product Backlog* del sistema **RAVE**.
+**Eq RAVE — Registro de Acceso Vehicular Escolar**  
+**Documento:** Módulo de Requerimientos (SRS, Visión, Actores, Reglas y Backlog)
+
+### Historial de revisiones
+
+| Fecha | Versión | Descripción | Autor(es) |
+| --- | :---: | --- | --- |
+| 23/10/2026 | 1.0 | Primera versión de requerimientos generada con apoyo de IA en plantilla LaTeX. | Flores Olivares O., Flores González C., Said F., Camacho Garcia H. |
+| 10/12/2026 | 2.0 | Versión final revisada por el equipo con redacción clara y ajustada al alcance real de RAVE. | Flores Olivares O., Flores González C., Said F., Camacho Garcia H. |
 
 ## Contenido
 
@@ -13,4 +21,4 @@ Esta carpeta reúne la especificación de requerimientos, visión, interesados, 
 - [Gestión del proyecto (Product Backlog)](secciones/gestion-del-proyecto.md)
 
 ---
-[⬅️ Volver al README principal](../README.md)
+[Volver al README principal](../README.md)

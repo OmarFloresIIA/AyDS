@@ -1,5 +1,5 @@
 # Clases de software
 
-Diagrama detallado de clases de software, enumeraciones e implementaciones en correspondencia directa con `Implementación/src/rave_core.py`:
+El **Diagrama de Clases de Software** muestra las clases programadas en Python (con tipos de datos, visibilidad pública/privada y métodos), que corresponden al archivo `Implementación/src/rave_core.py`:
 
-![Diagrama de Clases de Software de RAVE](../images/clases-software.png)
+![Diagrama detallado de clases de software del sistema RAVE](../images/clases-software.png)

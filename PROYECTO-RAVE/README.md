@@ -9,7 +9,7 @@
 **INSTITUTO POLITÉCNICO NACIONAL · ESCOM**  
 Análisis y Diseño de Sistemas · Grupo **4BV1** · Ingeniería en Inteligencia Artificial
 
-Sistema para controlar la entrada y salida de motos de alumnos en las entradas de ESCOM-IPN (`entradaJDB` en Av. Juan de Dios Bátiz y `entradaV` en Av. Venus) mediante lectura del código de barras de la credencial, lectura de placas en foto (OCR), alertas visuales/sonoras para el policía y guardado local en SQLite.
+Sistema para controlar la entrada y salida de motos de alumnos en las entradas de ESCOM (`entradaJDB` en Av. Juan de Dios Bátiz y `entradaV` en Av. Venus) mediante lectura del código de barras de la credencial, lectura de placas en foto (OCR), alertas visuales/sonoras para el policía y guardado local en SQLite.
 
 **Equipo:** Camacho Garcia Hanna Yazmin · Flores González Carlos Enrique · Flores Olivares Omar · Said Franco
 
@@ -25,7 +25,7 @@ PROYECTO-RAVE/
 ├── ModAnalisis/                 # Módulo 3: Ambiente, contexto, CRC, Dominio, comportamiento, algoritmos e IU
 ├── ModDiseño/                   # Módulo 4: Estilo arquitectónico, objetos, robustez, dinámico, clases, componentes y despliegue
 ├── Implementación/              # Código en Python + SQLite, ventana de alerta, pruebas y scripts de demo
-└── VideoEntrega/                # Carpeta reservada para el video de entrega final y su guion
+└── VideoEntrega/                # Carpeta reservada para el video de entrega final.
 ```
 
 ### Accesos directos por carpeta
@@ -37,7 +37,7 @@ PROYECTO-RAVE/
 | **Modelo de Análisis** | Ambiente, contexto, DCU, CRC, Dominio, Diccionario, comportamiento y algoritmos | [ModAnalisis/](ModAnalisis/README.md) |
 | **Modelo de Diseño** | Estilo arquitectónico, objetos, robustez, dinámico, clases, componentes y despliegue | [ModDiseño/](ModDiseño/README.md) |
 | **Implementación** | Núcleo en Python (`src/rave_core.py`), 7 pruebas (`tests/test_rave.py`), ventana de alerta y comandos de prueba | [Implementación/](Implementación/README.md) |
-| **Video de Entrega** | Espacio reservado para el video demostrativo del sistema y guion | [VideoEntrega/](VideoEntrega/README.md) |
+| **Video de Entrega** | Espacio reservado para el enlace al video demostrativo del sistema | [VideoEntrega/](VideoEntrega/README.md) |
 
 ---
 
@@ -54,14 +54,29 @@ Despliega el módulo que te interese para abrir **únicamente la sección selecc
 
 ### Propuesta
 
-En ESCOM, la entrada y salida de motos de los alumnos se controla con anotaciones a mano en libretas de vigilancia, lo que genera filas en cambios de turno (13:30 h y 15:00 h), falta de revisión automática al salir y bitácoras difíciles de consultar.
+En ESCOM, la entrada y salida de motos de los alumnos se gestiona mediante anotaciones manuales en bitácoras del personal de vigilancia. Este procedimiento manual provoca tres problemas:
+1. **Tiempo perdido en la entrada/salida:** Escribir a mano la boleta, placa y hora de entrada/salida genera un cuello de botella para las motos en los cambios de turno (13:30h y 15:00h).
+2. **Falta de control al salir:** Como no se revisa al instante si quien sale lleva la misma moto con la que entró, es difícil estar seguros de que no haya cambios o robos.
+3. **Problemas con las bitácoras:** Las bitácoras pueden llenarse mal, perderse o tardar mucho en revisarse cuando pasa algo.
 
-Para resolverlo proponemos **RAVE (Registro de Acceso Vehicular Escolar)**:
-- **Entrada:** El alumno pasa su credencial por un lector de código de barras para leer su boleta mientras la cámara toma foto de la moto y el OCR extrae la placa; RAVE guarda boleta, placa, entrada (`entradaJDB` o `entradaV`), foto y hora.
-- **Salida:** El alumno vuelve a escanear su credencial y se revisa que tenga una entrada abierta y que la placa sea la misma.
-- **Excepciones:** Si no hay entrada previa, la placa no coincide o la confianza del OCR es menor al 90%, RAVE lanza una alerta con sonido y abre una ventana de aviso para que el policía revise la foto y autorice o niegue el paso en máximo 3 clics.
+Para resolver esto, proponemos el sistema **RAVE (Registro de Acceso Vehicular Escolar)**, un programa que ayuda a controlar de forma automática la entrada y salida de motos en ESCOM. Y su forma de operar es la siguiente:
+- **Entrada:** El alumno pasa su credencial por un lector de código de barras para leer su boleta. Al mismo tiempo, una cámara en el carril toma una foto de la moto y un lector de texto en imagen (OCR) saca las letras y números de la placa. Con eso, RAVE guarda la entrada junto con la boleta, la placa, la foto y la hora.
+- **Salida:** El alumno vuelve a escanear su credencial y la cámara toma la placa de la moto con la que sale. El sistema busca su última entrada abierta y revisa que la placa sea exactamente la misma.
+- **Excepciones:** Si no aparece una entrada previa, la placa no coincide con la de entrada o el sistema no está seguro de la lectura de la placa (menos del 90% de confianza), RAVE manda una alerta con sonido y aviso en pantalla a la caseta. Así el policía revisa la foto y deja pasar o niega el paso en máximo tres clics.
 
-> **Estado actual y mejoras a futuro:** Hoy contamos con un **lector de código de barras** (usado con *Barcode to PC* para leer la boleta de la credencial física) y un prototipo en Python + SQLite con OCR simulado (`SimuladorOCRFijo`), ya que no hubo inversión en cámaras físicas. A futuro se contempla integrar cámara HD + OCR real, una **base física con ranura** para credenciales físicas (evitando fraudes con fotos en teléfono) y **plumas de acceso** automáticas.
+**Alcance, estado actual y mejoras a futuro:**
+El sistema **RAVE** está pensado para controlar únicamente la entrada y salida de motos de alumnos de ESCOM que pasen su credencial institucional con código de barras en la caseta. Como este es un proyecto escolar sin presupuesto real para equipo físico, hoy contamos con un **lector de código de barras físico** (con el que comprobamos que al escanear la credencial obtenemos la boleta del alumno) y con un prototipo en Python y SQLite que valida las reglas de entrada, salida y alertas usando un **módulo OCR simulado**. Todavía no contamos con cámaras OCR instaladas ni hemos hecho pruebas en campo para medir su precisión real; sin embargo, la lectura automática de placas en foto (OCR) sigue siendo la meta principal del diseño.
+
+Quedan **fuera del alcance de esta primera versión**:
+- Controlar coches, bicis u otros vehículos que no sean motos.
+- Registrar de forma automática a visitas o gente sin credencial del IPN.
+- Conectarse o consultar bases externas (como las del SAES o REPUVE).
+- Cobrar estacionamiento o manejar tarifas.
+
+**Mejoras planeadas a futuro (si contáramos con algún tipo de inversión):**
+- Instalar una cámara HD en la caseta y conectar el motor OCR real para probar su precisión con placas reales.
+- Colocar una **base física con ranura** donde el alumno deba meter su credencial física en una posición fija para escanearla, evitando fraudes como mostrar fotos de credenciales ajenas desde un teléfono.
+- Integrar **plumas o barreras de acceso** que se abran automáticamente una vez que el sistema compruebe que la boleta y la placa coinciden.
 
 ### Objetivo general
 
