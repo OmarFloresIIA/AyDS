@@ -7,8 +7,8 @@
 
 | Fecha | Versión | Descripción | Autor(es) |
 | --- | :---: | --- | --- |
-| 23/10/2026 | 1.0 | Primera versión de requerimientos generada con apoyo de IA en plantilla LaTeX. | Flores Olivares O., Flores González C., Said F., Camacho Garcia H. |
-| 10/12/2026 | 2.0 | Versión final revisada por el equipo con redacción clara y ajustada al alcance real de RAVE. | Flores Olivares O., Flores González C., Said F., Camacho Garcia H. |
+| 23/10/2026 | 1.0 | Primera versión de requerimientos generada con apoyo de IA en plantilla LaTeX. | Flores Olivares O., Flores González C., Said Ernesto Franco., Camacho Garcia H. |
+| 10/12/2026 | 2.0 | Versión final revisada por el equipo con redacción clara y ajustada al alcance real de RAVE. | Flores Olivares O., Flores González C., Said Ernesto Franco., Camacho Garcia H. |
 
 ## Contenido
 

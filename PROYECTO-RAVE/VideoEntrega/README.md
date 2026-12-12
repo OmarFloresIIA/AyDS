@@ -5,7 +5,7 @@
 
 ## Enlace al video de entrega
 
-**Ver video aquí:** [PEGAR_AQUI_EL_LINK_DEL_VIDEO](PEGAR_AQUI_EL_LINK_DEL_VIDEO)
+**Ver video aquí:** [Video_RAVE_Eq6_4BV1](https://drive.google.com/file/d/1WBSvG7iysQUjaWQ3aL62CNjhCedJICrO/view?usp=sharing)
 
 ---
 [Volver al README principal](../README.md)

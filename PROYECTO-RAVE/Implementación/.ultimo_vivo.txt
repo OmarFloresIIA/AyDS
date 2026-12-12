@@ -1,1 +1,1 @@
-[entradaV] SALIDA | Boleta: 2243038415 | Placa: X99ZZZ | Estado: EN_ALERTA | ID #33 -> Policía: AUTORIZADO_MANUAL (Error lectura / Placa sucia)
+[entradaV] SALIDA | Boleta: 2243038415 | Placa: X99ZZZ | Estado: EN_ALERTA | ID #26 -> Policía: DENEGADO_MANUAL (Error lectura / Placa sucia)
